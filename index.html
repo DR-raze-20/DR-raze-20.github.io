@@ -337,7 +337,7 @@ a{color:#7fb0ff}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style></head><body>
-<div id="power" role="button" tabindex="0" aria-label="Power on"><span id="pwr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.3a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>CLICK TO POWER ON<small>sound on for the full experience</small></div>
+
 <div id="grub"><div class="box"><div class="h">GNU GRUB  version 2.12</div>
 <div class="it on">*RazeOS GNU/Linux (Kali-based, Dr-RAze edition)</div><div class="it">Advanced options for RazeOS GNU/Linux</div><div class="it">Mobile Lab (Android emulator)</div><div class="it">Memory test (memtest86+)</div>
 <div class="f">The highlighted entry will be executed automatically in <span id="gs">3</span>s.</div></div></div>
@@ -1081,10 +1081,9 @@ const LOG=['Loading Linux 6.12.0-razeos-amd64 ...','Loading initial ramdisk ...'
   ['Reached target','Multi-User System'],['Reached target','Graphical Interface']];
 (async()=>{
   $('#lav').style.background='#000 url(photo.jpg) 50% 40%/cover no-repeat';
-  let again=false;try{again=sessionStorage.getItem('rz-restart')=='1';sessionStorage.removeItem('rz-restart')}catch(e){}
-  const pw=$('#power');pw.focus();
-  if(!again)await new Promise(r=>{const go=e=>{if(e.type=='keydown'&&e.key=='Tab')return;removeEventListener('keydown',go);pw.removeEventListener('pointerdown',go);r()};addEventListener('keydown',go);pw.addEventListener('pointerdown',go)});
-  await sleep(300);pw.remove();play('beep');
+  try{sessionStorage.removeItem('rz-restart')}catch(e){}
+  const wake=()=>{if(AC&&AC.state=='suspended')AC.resume()};['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,wake,{passive:true}));
+  await sleep(400);play('beep');
   for(let s=3;s>0;s--){$('#gs').textContent=s;await sleep(800)}
   $('#grub').remove();const b=$('#boot');b.hidden=false;
   for(const l of LOG){b.insertAdjacentHTML('beforeend',typeof l=='string'?`<div>${esc(l)}</div>`:`<div>[  <span class="ok">OK</span>  ] ${l[0]} ${esc(l[1])}.</div>`);b.scrollTop=b.scrollHeight;await sleep(60+Math.random()*100)}
