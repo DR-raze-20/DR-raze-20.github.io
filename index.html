@@ -229,7 +229,7 @@ a{color:#7fb0ff}
 .abb .bl{position:absolute;top:16%;font:600 10.5px/1.7 var(--mono);letter-spacing:.2em;color:rgba(255,255,255,.28);text-align:left}
 .abb .bl.l{left:5%}.abb .bl.r{right:5%;text-align:right}
 .abh{position:relative;z-index:1}
-.abav{width:124px;height:124px;border-radius:50%;margin-top:-62px;background:#000 url(mask.jpg) 50.2% 47%/520% auto no-repeat;box-shadow:0 0 0 4px #1c1d24,0 0 0 6px #8b5cf6}
+.abav{width:124px;height:124px;border-radius:50%;margin-top:-62px;background:#000 url(photo.jpg) 50% 40%/cover no-repeat;box-shadow:0 0 0 4px #1c1d24,0 0 0 6px #8b5cf6}
 .prof h1{margin:12px 0 0;font:800 clamp(24px,3.4vw,30px)/1.15 var(--ui);color:#fff}
 .prof .hd{color:#b48cff;font-weight:700;font-size:14px;margin-top:3px}
 .prof .loc{color:var(--mut);font-size:13px;margin-top:4px;display:flex;gap:6px;align-items:center}
@@ -679,7 +679,7 @@ function openInfo(){
   const top=CERTS.slice(0,4);
   win('info','About Me',`<div class="prof">
   <div class="abb" role="img" aria-label="BugAsm banner: Cybersecurity x AI Security"><div class="bl l">DEFEND<br>LEARN<br>HACK<br>SECURE</div><div class="bl r">SECURE<br>AI<br>BUILD<br>RESPONSIBLY</div><div class="bw">BUG<span>ASM</span></div><div class="bt">CYBERSECURITY <i>×</i> AI SECURITY</div></div>
-  <div class="abh"><div class="abav" role="img" aria-label="Dr-RAze avatar"></div>
+  <div class="abh"><div class="abav" role="img" aria-label="Photo of Ayush Giri"></div>
     <h1>Ayush Giri</h1><div class="hd">@Dr-RAze · R&amp;D Intern at BugAsm · Cyber Security Intern at Sherlocked Security</div>
     <div class="loc"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>B.Tech, Parul University '28 · Remote</div>
     <p class="mot">I take mobile and web apps apart, find what breaks, and write it up so it gets fixed.</p>
@@ -1080,7 +1080,7 @@ const LOG=['Loading Linux 6.12.0-razeos-amd64 ...','Loading initial ramdisk ...'
   ...['Load Kernel Modules','Remount Root and Kernel File Systems','udev Kernel Device Manager','Network Manager','WPA supplicant','OpenSSH server daemon','PostgreSQL database (msf)','Android Debug Bridge server (adb :5037)','Android emulator emulator-5554 (rooted)','frida-server on emulator-5554 (:27042)','Burp Suite proxy listener 127.0.0.1:8080','mitmproxy CA certificate store','Metasploit RPC service','BugAsm R&D sync','Light Display Manager'].map(s=>['Started',s]),
   ['Reached target','Multi-User System'],['Reached target','Graphical Interface']];
 (async()=>{
-  $('#lav').style.background='#000 url(mask.jpg) 50.2% 47%/520% auto no-repeat';
+  $('#lav').style.background='#000 url(photo.jpg) 50% 40%/cover no-repeat';
   let again=false;try{again=sessionStorage.getItem('rz-restart')=='1';sessionStorage.removeItem('rz-restart')}catch(e){}
   const pw=$('#power');pw.focus();
   if(!again)await new Promise(r=>{const go=e=>{if(e.type=='keydown'&&e.key=='Tab')return;removeEventListener('keydown',go);pw.removeEventListener('pointerdown',go);r()};addEventListener('keydown',go);pw.addEventListener('pointerdown',go)});
