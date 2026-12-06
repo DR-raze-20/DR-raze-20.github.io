@@ -1,0 +1,1102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dr-RAze · RazeOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pentester's own Linux box, booted live.
+   IDEA: a Kali-style desktop OS whose apps are the portfolio.
+   PICTURE: the line-art cat in shades glowing on a dark blue wallpaper, and the Android Mobile Lab.
+   COLOUR and TYPE: night navy, Kali blue #367bf0, Android green #3ddc84, alert red; Cantarell UI + JetBrains Mono.
+   LAYOUT: top panel, desktop icons on the left, draggable windows. */
+:root{--win:#1d2028;--win2:#262a34;--line:#353b49;--ink:#e6e9ef;--mut:#929aac;--blu:#367bf0;--grn:#3ddc84;--red:#ff4d5e;--ylw:#ffc845;
+--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--ui:Cantarell,'Segoe UI',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:14px/1.5 var(--ui);overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+a{color:#7fb0ff}
+:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+
+/* power */
+#power{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-content:center;justify-items:center;gap:22px;cursor:pointer;font:600 15px var(--mono);color:#b9c3d6;letter-spacing:.22em;outline:none}
+#pwr{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--blu);color:#6aa2ff;box-shadow:0 0 30px rgba(54,123,240,.55),inset 0 0 20px rgba(54,123,240,.35);animation:pulse 1.6s ease-in-out infinite}
+#pwr svg{width:46px}
+@keyframes pulse{50%{box-shadow:0 0 70px rgba(54,123,240,.95),inset 0 0 30px rgba(54,123,240,.5)}}
+#power small{font-size:12px;letter-spacing:.06em;color:#5f6a80}
+/* grub + boot */
+#grub{position:fixed;inset:0;z-index:90;background:#000;font:14px/1.6 var(--mono);color:#cfd6e4;display:grid;place-items:center}
+#grub .box{width:min(680px,92vw);border:1px solid #cfd6e4;padding:14px 0}
+#grub .h{text-align:center;margin-bottom:10px}
+#grub .it{padding:1px 14px}#grub .it.on{background:#cfd6e4;color:#000}
+#grub .f{margin-top:12px;padding:0 14px;color:#8b93a5;font-size:12px}
+#boot{position:fixed;inset:0;z-index:80;background:#000;font:13px/1.45 var(--mono);color:#c8ccd4;padding:14px;overflow:hidden;white-space:pre-wrap}
+.ok{color:var(--grn)}
+/* splash */
+#splash{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 50% 45%,#121a2b 0,#06080d 70%);display:grid;place-content:center;justify-items:center;gap:10px;overflow:hidden}
+#mx{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+#splash .mk{position:relative;width:min(34vh,52vw);aspect-ratio:240/330;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 86%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 86%,transparent 100%);background:url(mask.jpg) 50% 50%/303% auto no-repeat;animation:mkin 1.8s ease-out .2s both,mkglow 2.4s ease-in-out 2s infinite}
+@keyframes mkin{from{opacity:0;transform:scale(.85);filter:brightness(0)}}
+@keyframes mkglow{50%{filter:brightness(1.35) saturate(1.2)}}
+#splash .oldphw{position:absolute;left:50%;top:0;width:max(100vw,100vh);aspect-ratio:1;transform:translate(-50%,-10%);animation:phin 2.2s ease-out .1s both}
+@keyframes phin{from{opacity:0;transform:translate(-50%,-10%) scale(1.1)}}
+#splash .ph{position:absolute;inset:0;background:url(panther.jpg) center/100% 100% no-repeat;filter:grayscale(1) contrast(1.35) brightness(.62)}
+#splash .tint{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(120,60,220,.32),rgba(6,3,14,.92) 78%),linear-gradient(0deg,#05030a 12%,transparent 60%);pointer-events:none}
+#splash .peye{position:absolute;width:22%;height:12%;border-radius:50%;background:radial-gradient(circle,rgba(230,205,255,.95) 0,rgba(155,92,255,.6) 30%,transparent 65%);mix-blend-mode:screen;transform:translate(-50%,-50%);opacity:0;animation:eyeon .7s 1.6s both}
+#splash .wf{position:relative;font:900 clamp(26px,6.2vw,68px)/1.1 Cinzel,serif;letter-spacing:.16em;text-align:center;background:linear-gradient(180deg,#fff 10%,#d9c2ff 45%,#8a4dff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(155,92,255,.85));animation:stamp .7s cubic-bezier(.2,1.3,.4,1) 2.55s both;padding:0 12px}
+@keyframes stamp{from{opacity:0;transform:scale(1.9);letter-spacing:.5em;filter:blur(10px)}}
+#splash .credit{position:absolute;right:12px;bottom:8px;font:11px var(--mono);color:rgba(255,255,255,.4)}
+#splash .neon path[pathLength]{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.5,0,.3,1) calc(.3s + var(--d)) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#splash .neon .dots{animation:fade .4s 1.6s both}
+#splash .neon{animation:flick 3s 2.2s infinite}
+@keyframes flick{0%,96%,100%{opacity:1}97%{opacity:.55}98.5%{opacity:1}99%{opacity:.7}}
+@keyframes emerge{from{opacity:0;transform:scale(.82) translateY(20px);filter:brightness(0)}}
+#splash .eye{opacity:0;animation:eyeon .7s 1.75s both}
+@keyframes eyeon{0%{opacity:0}35%{opacity:1}50%{opacity:.15}100%{opacity:1}}
+#splash .pat{position:absolute;inset:0;width:100%;height:100%;opacity:.07}
+.claws{position:absolute;inset:0;pointer-events:none;z-index:2;animation:clawout .7s 2.9s forwards}
+.claws i{position:absolute;left:-15%;width:130%;height:5px;border-radius:5px;background:linear-gradient(90deg,transparent,#c9a2ff 20%,#fff 50%,#c9a2ff 80%,transparent);box-shadow:0 0 24px #9b5cff,0 0 6px #fff;transform:rotate(-24deg) scaleX(0);transform-origin:left center;animation:slash .32s cubic-bezier(.7,0,.2,1) both}
+.claws i:nth-child(1){top:36%;animation-delay:2.1s}.claws i:nth-child(2){top:45%;animation-delay:2.18s}.claws i:nth-child(3){top:54%;animation-delay:2.26s}
+@keyframes slash{to{transform:rotate(-24deg) scaleX(1)}}
+@keyframes clawout{to{opacity:0}}
+@keyframes drop{from{transform:translateY(-60vh) rotate(-20deg);opacity:0}}
+#splash .logo{position:relative;font:700 clamp(36px,7vw,64px)/1 var(--mono);letter-spacing:.12em;color:#eef2fa;animation:rise .8s ease-out .2s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(1.7);filter:blur(8px)}}
+#splash .tag{position:relative;font:500 13px var(--mono);color:#8fa3c8;letter-spacing:.08em;text-align:center;animation:fade .8s .7s both}
+@keyframes fade{from{opacity:0}}
+.bar{position:relative;width:min(320px,64vw);height:3px;background:#1b2436;border-radius:2px;overflow:hidden;margin-top:28px}
+#pf{height:100%;width:0;background:#4f8ff7;transition:width .15s}
+#ldt{position:relative;font:12px var(--mono);color:#8fa3c8;min-height:1.5em}
+.glitch{animation:gl 2.6s infinite}
+@keyframes gl{0%,90%,100%{transform:none}92%{transform:translate(-4px,1px) skewX(10deg)}94%{transform:translate(4px,-1px)}96%{transform:translate(-1px,0) skewX(-8deg)}}
+/* login */
+#login{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(4,8,16,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .5s}
+#login.out{opacity:0;pointer-events:none}
+#login .t{font:300 clamp(48px,10vw,76px)/1 var(--ui)}
+#login .d{color:var(--mut);margin-bottom:26px}
+#login .av{width:104px;height:104px;border-radius:50%;background:#000;border:2px solid #a64dff;box-shadow:0 0 30px rgba(166,77,255,.45)}
+#login .nm{font-weight:700;font-size:19px}
+#login .pw{display:flex;align-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:6px;padding:8px 12px;width:250px;font:16px var(--mono);min-height:40px;letter-spacing:.2em}
+#login .pw::after{content:'';width:2px;height:18px;background:var(--blu);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#login .st{font:12px var(--mono);color:var(--grn);min-height:1.5em}
+#login .hint{font-size:12px;color:var(--mut)}
+
+/* desktop */
+#desk{position:fixed;inset:0;overflow:hidden}
+#desk.enter{animation:din .8s ease-out}
+@keyframes din{from{opacity:0;transform:scale(1.03)}}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+#mbar{position:absolute;top:0;left:0;right:0;height:28px;display:flex;align-items:center;gap:1px;padding:0 8px;background:rgba(16,18,30,.5);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);z-index:5000;font-size:13px;color:#f3f4f8;user-select:none}
+#mbar button{background:none;border:0;height:22px;padding:0 9px;border-radius:5px;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;font-size:13px}
+#mbar button:hover,#mbar button[aria-expanded=true]{background:rgba(255,255,255,.18)}
+#mbar svg{width:16px;height:16px;display:block}
+#logo svg{width:17px;height:17px}
+#appn{font-weight:700}
+.msp{flex:1}
+#clock{white-space:nowrap;padding:0 6px 0 8px}
+#icons{position:absolute;top:40px;right:12px;bottom:96px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,100px);grid-auto-columns:96px;direction:rtl;gap:4px;z-index:1}
+.dico{direction:ltr;background:none;border:2px solid transparent;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;cursor:pointer;color:#fff;font-size:12.5px;line-height:1.25;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.dico:hover,.dico:focus-visible{background:rgba(255,255,255,.13);outline:none}
+.dico svg{width:56px;height:56px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+#desk.enter .dico{animation:fade .4s both}
+#dockw{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;z-index:4000;pointer-events:none}
+#dock{pointer-events:auto;display:flex;align-items:flex-end;gap:5px;padding:6px 7px 7px;border-radius:20px;background:rgba(36,38,56,.42);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.dk{position:relative;width:52px;height:52px;background:none;border:0;padding:0;cursor:pointer;transition:transform .16s ease,margin .16s ease;transform-origin:50% 100%;flex:none}
+.dk:hover,.dk:focus-visible{transform:scale(1.3) translateY(-4px);margin:0 8px;outline:none}
+.dk svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.dk.act::after{content:'';position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:rgba(255,255,255,.9)}
+.dk .tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:rgba(34,36,50,.95);border:1px solid rgba(255,255,255,.14);padding:2px 9px;border-radius:6px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;color:#fff}
+.dk:hover .tip,.dk:focus-visible .tip{opacity:1}
+.dsep{width:1px;align-self:stretch;margin:4px 3px;background:rgba(255,255,255,.25);flex:none}
+/* menus */
+.pop{position:absolute;z-index:6000}
+.dd{top:30px;min-width:230px;padding:5px;border-radius:10px;background:rgba(38,40,54,.88);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 50px rgba(0,0,0,.5)}
+.dd button{display:flex;justify-content:space-between;gap:20px;width:100%;text-align:left;background:none;border:0;padding:5px 10px;border-radius:5px;cursor:pointer;font-size:13px;color:#eef0f5}
+.dd button:hover,.dd button:focus-visible{background:#7c4dff;outline:none}
+.dd button small{color:rgba(255,255,255,.45)}
+.dd hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:5px 8px}
+#menu{inset:28px 0 0 0;background:rgba(10,12,24,.5);backdrop-filter:blur(34px) saturate(1.4);-webkit-backdrop-filter:blur(34px) saturate(1.4);display:flex;flex-direction:column;align-items:center;padding:26px 20px 110px;animation:lp .22s ease-out}
+@keyframes lp{from{opacity:0;transform:scale(1.04)}}
+#msearch{width:min(280px,80vw);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:15px var(--ui);text-align:center}
+#mcats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px 0 8px;max-width:900px}
+#mcats button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:12.5px;color:#e6e8f0}
+#mcats button:hover{background:rgba(255,255,255,.16)}
+#mcats button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
+#mlist{flex:1;width:min(980px,100%);overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 8px;align-content:start;padding:14px 4px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 4px;border-radius:12px;text-decoration:none;color:#fff;background:none;border:0;cursor:pointer;text-align:center;font-size:12.5px;line-height:1.25}
+.mi:hover,.mi:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.mi svg{width:64px;height:64px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+.mi small{display:block;color:rgba(255,255,255,.55);font-size:11px;margin-top:2px}
+/* notifications */
+#note{position:absolute;top:36px;right:10px;width:min(340px,calc(100vw - 20px));background:rgba(44,46,62,.82);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:11px 13px;display:flex;gap:11px;align-items:center;z-index:7000;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,1.1,.4,1);box-shadow:0 12px 36px rgba(0,0,0,.4)}
+#note.on{transform:none}
+#note-i svg{width:38px;height:38px;display:block}
+#note b{display:block;font-size:13.5px}#note span{font-size:12.5px;color:rgba(255,255,255,.7)}
+
+/* windows */
+.win{position:absolute;background:rgba(28,29,36,.98);border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;resize:both;min-width:300px;min-height:200px;animation:wopen .2s ease-out}
+@keyframes wopen{from{transform:scale(.95);opacity:0}}
+.win.focus{box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.win.min,.win.wsh{display:none}
+.win.max{left:0!important;top:28px!important;width:100%!important;height:calc(100% - 28px - 80px)!important;border-radius:0 0 12px 12px;resize:none}
+.tb{height:42px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(255,255,255,.025);border-bottom:1px solid rgba(255,255,255,.07);user-select:none;touch-action:none}
+.tl{display:flex;gap:8px;flex:none;width:60px}
+.wb{position:relative;width:12px;height:12px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:transparent;flex:none}
+.wb::before{content:'';position:absolute;inset:-6px}
+.wb.c{background:#ff5f57}.wb.n{background:#febc2e}.wb.x{background:#28c840}
+.win:not(.focus) .wb{background:#4a4c57}
+.tl:hover .wb{color:rgba(0,0,0,.6)}
+.tl:hover .wb.c{background:#ff5f57}.tl:hover .wb.n{background:#febc2e}.tl:hover .wb.x{background:#28c840}
+.wb svg{width:8px;height:8px}
+.tt{flex:1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e4e6ec;text-align:center}
+.win:not(.focus) .tt{color:#8c90a0}
+.tsp{min-width:60px;flex:none;display:flex;justify-content:flex-end}
+.tsp .tbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e6e8ef;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
+.tsp .tbtn:hover{background:rgba(255,255,255,.14)}
+.cnt{flex:1;overflow:auto;position:relative;min-height:0}
+/* file manager */
+.fm{display:flex;flex-direction:column;height:100%}
+.fm-tool{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--win2);border-bottom:1px solid #000}
+.fm-tool button{width:32px;height:30px;border:1px solid var(--line);background:#1a1d24;border-radius:5px;cursor:pointer}
+.path{flex:1;background:#12151b;border:1px solid var(--line);border-radius:5px;padding:5px 10px;font:12.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-body{flex:1;display:grid;grid-template-columns:170px 1fr;min-height:0}
+.side{padding:8px 6px;border-right:1px solid #000;background:#1a1d24;overflow:auto}
+.side-h{font-size:11.5px;color:var(--mut);padding:4px 8px;font-weight:700}
+.side button{display:flex;gap:8px;align-items:center;width:100%;background:none;border:0;padding:6px 8px;border-radius:5px;cursor:pointer;text-align:left;font-size:13px}
+.side button svg{width:16px;height:16px;flex:none}
+.side button:hover{background:rgba(255,255,255,.07)}.side button.on{background:var(--blu)}
+.grid{padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;align-content:start;overflow:auto}
+.fi{background:none;border:1px solid transparent;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;cursor:pointer;color:var(--ink);text-decoration:none;font-size:12px;text-align:center;word-break:break-word}
+.fi svg{width:48px;height:48px}
+.fi:hover{background:rgba(255,255,255,.06)}.fi.sel,.fi:focus-visible{background:rgba(54,123,240,.3);border-color:var(--blu);outline:none}
+.fst{padding:4px 10px;font-size:12px;color:var(--mut);border-top:1px solid #000;background:var(--win2)}
+/* text + code */
+.txt{margin:0;padding:14px 16px;font:13px/1.6 var(--mono);white-space:pre-wrap;color:#d8dee9;background:#11141a;min-height:100%}
+/* terminal */
+.term{background:#0d1017;min-height:100%;padding:10px 12px;font:13px/1.5 var(--mono);color:#d8dee9;cursor:text}
+.term pre{margin:0 0 4px;white-space:pre-wrap;font:inherit}
+.k1{color:var(--blu)}.k2{color:#ff5c6c;font-weight:800}.k3{color:#e6e9ef;font-weight:800}
+.term .in{display:flex}.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;caret-color:var(--grn);padding:0;margin-left:6px}
+.g{color:var(--grn)}.r{color:var(--red)}.y{color:var(--ylw)}.b{color:#7fb0ff}.m{color:var(--mut)}
+/* info */
+.info{display:grid;grid-template-columns:170px 1fr;gap:22px;padding:20px;align-items:start}
+.info .cat{width:170px;filter:drop-shadow(0 0 16px rgba(54,123,240,.5))}
+.info h2{margin:0;font:800 20px var(--mono)}.info h2 .at{color:var(--blu)}
+.info .rule{color:var(--mut);font-family:var(--mono);margin:2px 0 8px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 12px;font:13px/1.5 var(--mono)}
+.kv b{color:var(--blu)}
+.blocks{display:flex;gap:0;margin:12px 0}.blocks i{width:26px;height:16px}
+.skills{grid-column:1/-1}
+.skills h3,.sh3{font:700 13px var(--ui);color:var(--mut);margin:4px 0 10px}
+.sk{display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;font-size:13px;margin-bottom:7px}
+.sk .tr{height:8px;background:#11141a;border-radius:4px;overflow:hidden}
+.sk .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--blu),var(--grn));border-radius:4px}
+.sk em{font:12px var(--mono);color:var(--mut);text-align:right;font-style:normal}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.run,.btn{background:#7c4dff;border:0;color:#fff;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:700;min-height:38px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:#2b303c}
+.run:disabled{opacity:.45;cursor:default}
+/* restart */
+#rs{position:fixed;inset:0;z-index:9000;display:grid;place-content:center;justify-items:center;gap:26px;background:#000;opacity:0;transition:opacity .7s ease}
+#rs.on{opacity:1}
+#rs svg.lg{width:64px;height:64px;color:#eef0f5;opacity:0;transform:scale(.9);transition:opacity .6s .5s,transform .6s .5s}
+#rs.on svg.lg{opacity:1;transform:none}
+#rs .sp{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.18);border-top-color:#fff;animation:spin .8s linear infinite;opacity:0;transition:opacity .4s .9s}
+#rs.on .sp{opacity:1}
+#rs .rt{font:13px var(--ui);color:#8c90a0;letter-spacing:.04em;opacity:0;transition:opacity .4s 1s}
+#rs.on .rt{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+#desk.closing .win{transition:transform .45s ease-in,opacity .45s ease-in;transform:scale(.9);opacity:0}
+#desk.closing #dockw{transition:transform .5s ease-in .15s;transform:translateY(120px)}
+#desk.closing #mbar{transition:transform .4s ease-in .2s;transform:translateY(-30px)}
+#desk.closing #icons{transition:opacity .4s .1s;opacity:0}
+/* about (profile) */
+.prof{padding:0 clamp(18px,4vw,40px) 30px;max-width:900px;margin:0 auto}
+.abb{position:relative;height:clamp(120px,24vw,200px);margin:0 calc(-1*clamp(18px,4vw,40px));overflow:hidden;background:radial-gradient(ellipse 45% 70% at 50% 55%,rgba(225,25,35,.42),transparent 70%),radial-gradient(ellipse 30% 60% at 92% 30%,rgba(0,190,220,.18),transparent 70%),linear-gradient(180deg,#160406,#08080b);display:grid;place-content:center;text-align:center}
+.abb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(28,29,36,.65))}
+.abb .bw{font:900 clamp(30px,6vw,54px)/1 var(--ui);letter-spacing:.06em;color:#eef0f4;text-shadow:0 2px 0 #000}
+.abb .bw span{color:#ff2a36;text-shadow:0 0 22px rgba(255,42,54,.55)}
+.abb .bt{font:600 clamp(9px,1.4vw,12px) var(--mono);letter-spacing:.34em;color:#c9ccd6;margin-top:8px}
+.abb .bt i{font-style:normal;color:#ff2a36}
+.abb .bl{position:absolute;top:16%;font:600 10.5px/1.7 var(--mono);letter-spacing:.2em;color:rgba(255,255,255,.28);text-align:left}
+.abb .bl.l{left:5%}.abb .bl.r{right:5%;text-align:right}
+.abh{position:relative;z-index:1}
+.abav{width:124px;height:124px;border-radius:50%;margin-top:-62px;background:#000 url(mask.jpg) 50.2% 47%/520% auto no-repeat;box-shadow:0 0 0 4px #1c1d24,0 0 0 6px #8b5cf6}
+.prof h1{margin:12px 0 0;font:800 clamp(24px,3.4vw,30px)/1.15 var(--ui);color:#fff}
+.prof .hd{color:#b48cff;font-weight:700;font-size:14px;margin-top:3px}
+.prof .loc{color:var(--mut);font-size:13px;margin-top:4px;display:flex;gap:6px;align-items:center}
+.prof .mot{color:#d6d9e2;margin:10px 0 0;font-size:14px}
+.prof .btns{margin-top:14px}
+.prof .btn,.prof .run{min-height:34px;padding:6px 14px;font-size:13px;border-radius:8px}
+.prof .run{background:#8b5cf6}
+.prof .btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.prof p.bio{color:#c9ccd6;font-size:14px;line-height:1.65;margin:22px 0 0}
+.prof p.bio+p.bio{margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 6px}
+.stat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:13px 14px}
+.stat b{display:block;font:800 22px var(--ui);color:#b48cff}
+.stat span{font-size:12px;color:#aab0bf;line-height:1.35;display:block;margin-top:2px}
+.sec{font:700 12px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#8c90a0;margin:28px 0 12px}
+.xp{margin-bottom:16px}
+.xp .xh{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.xp .xh b{color:#fff}.xp .xh em{font-style:normal;color:#8c90a0;font-size:12.5px;white-space:nowrap}
+.xp .xh i{font-style:normal;color:#b48cff}
+.xp ul{margin:6px 0 0;padding-left:18px;color:#c9ccd6;font-size:13.5px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips span{background:rgba(139,92,246,.13);border:1px solid rgba(139,92,246,.3);color:#d9c9ff;border-radius:999px;padding:4px 11px;font-size:12.5px}
+.cl{display:grid;gap:6px}
+.cl button{display:flex;justify-content:space-between;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:9px 12px;cursor:pointer;text-align:left;font-size:13.5px;color:#e6e8ef}
+.cl button:hover{background:rgba(255,255,255,.08)}
+.cl small{color:#8c90a0;white-space:nowrap}
+/* resume */
+.pdfv{background:#3b404b;padding:22px;min-height:100%}
+.paper{background:#fff;color:#1c2230;max-width:720px;margin:0 auto;padding:36px 40px;border-radius:3px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.paper h1{margin:0;font:800 30px var(--ui)}.paper .role{color:#245bd6;font-weight:700}.paper .lk{color:#5a6273;font-size:13px;margin-bottom:8px}
+.paper h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#245bd6;border-bottom:2px solid #e3e8f2;padding-bottom:3px;margin:20px 0 8px}
+.paper .row{display:flex;justify-content:space-between;gap:12px;font-weight:700}.paper .row span{font-weight:400;color:#5a6273;white-space:nowrap;font-size:13px}
+.paper p{margin:2px 0 8px;font-size:14px}
+/* cert */
+.certv{padding:22px;display:grid;place-items:center;min-height:100%;background:radial-gradient(circle at 50% 30%,#14264a,#0b0f18)}
+.cert{width:100%;max-width:560px;border:2px solid var(--ylw);outline:1px solid rgba(255,200,69,.4);outline-offset:6px;border-radius:6px;padding:26px 22px;text-align:center;background:linear-gradient(160deg,#0f1a30,#152647)}
+.cert .k{font:700 11.5px var(--mono);letter-spacing:.2em;color:var(--ylw)}
+.cert h2{font:800 23px/1.2 var(--ui);margin:12px 0}
+.cert .to{color:var(--mut);font-size:13px}
+.cert .nm{font:800 26px var(--mono);letter-spacing:.1em;margin:4px 0 10px}
+.cert svg{width:62px;height:62px;margin-top:12px}
+/* list (contact, radio) */
+.list{padding:10px}
+.row2{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;text-decoration:none;color:var(--ink);background:none;border:0;width:100%;text-align:left;cursor:pointer;min-height:54px}
+.row2:hover,.row2.on{background:rgba(54,123,240,.2)}
+.row2 .av{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;flex:none}
+.row2 small{display:block;color:var(--mut);font-size:12.5px}
+.eq{margin-left:auto;display:flex;gap:2px;align-items:flex-end;height:16px}.eq i{width:3px;background:var(--grn);animation:eq .5s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}
+@keyframes eq{from{height:3px}to{height:16px}}
+/* mobile lab */
+.lab{display:grid;grid-template-columns:260px 1fr;height:100%}
+.phone{background:radial-gradient(circle at 50% 40%,#13213d,#0a0d13);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border-right:1px solid #000}
+.phone small{font:11px var(--mono);color:var(--mut);text-align:center}
+.dev{width:214px;height:430px;border-radius:32px;background:#0c0e12;border:3px solid #30364300;box-shadow:0 0 0 3px #2c3240,0 20px 40px rgba(0,0,0,.6);padding:10px;position:relative}
+.dev::before{content:'';position:absolute;top:16px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#000;z-index:2}
+.scr{height:100%;border-radius:22px;background:#eef2f9;color:#121826;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+.sb{display:flex;justify-content:space-between;padding:6px 14px;font:10px var(--mono);background:#0b3d91;color:#fff}
+.ab{background:#0b3d91;color:#fff;font-weight:800;padding:10px 14px 12px;font-size:15px}
+.app{flex:1;display:flex;flex-direction:column;gap:9px;padding:14px;position:relative}
+.app label{display:flex;flex-direction:column;font-size:11px;color:#4b5568;gap:3px}
+.app input{border:1px solid #c7cfdd;border-radius:6px;padding:7px;font:13px var(--ui);background:#fff;color:#121826}
+.pbtn{background:#0b3d91;color:#fff;border:0;border-radius:6px;padding:9px;font-weight:700}
+.okt{color:#0f8a4a;font-weight:700}
+.bal{font:800 24px var(--ui)}
+.warn{background:#ffe3e6;color:#a1001a;border-radius:6px;padding:8px;font-weight:700}
+.shade{position:absolute;inset:0;background:rgba(10,14,22,.55);display:grid;place-items:center;padding:14px}
+.modal{background:#fff;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.modal b{color:#c0001f}
+.lr{display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:2px;background:var(--win2);padding:6px 6px 0;border-bottom:1px solid #000;overflow-x:auto;flex:none}
+.tabs button{border:0;background:transparent;padding:8px 12px;border-radius:6px 6px 0 0;cursor:pointer;color:var(--mut);white-space:nowrap;font-size:13px}
+.tabs button.on{background:var(--win);color:#fff}
+.tabs button.done::after{content:' \2713';color:var(--grn)}
+.pane{padding:16px;overflow:auto;flex:1}
+.pane h4{margin:0 0 4px;font-size:16px}.pane>p{margin:0 0 12px;color:var(--mut)}
+.code{background:#0d1017;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:12.5px/1.6 var(--mono);white-space:pre;overflow:auto;color:#cdd6f4;margin:10px 0}
+.code:empty{display:none}
+.code .bad{background:rgba(255,77,94,.16);color:#ffb3bb;display:inline-block;min-width:100%}
+.code .cm{color:#6c7a96}
+.finds{display:grid;gap:6px;margin-top:10px}
+.fd{display:flex;gap:10px;align-items:center;background:#171a21;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
+.fd small{margin-left:auto;font:11px var(--mono);color:var(--mut);white-space:nowrap}
+.sev{font:800 10.5px var(--mono);padding:2px 7px;border-radius:4px;flex:none;letter-spacing:.04em}
+.sev.h{background:var(--red);color:#fff}.sev.m{background:var(--ylw);color:#1b1300}.sev.l{background:var(--blu);color:#fff}
+.http{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.http h5{margin:8px 0 0;font-size:12px;color:var(--mut)}
+.lf{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-top:1px solid #000;background:var(--win2);font-size:12px;color:var(--mut);flex-wrap:wrap}
+.lp b{color:var(--grn)}
+@media (max-width:720px){
+  #icons,.mopt,#mbar .mm{display:none}
+  .dk{width:38px;height:38px}.dk:hover,.dk:focus-visible{transform:none;margin:0}.dk .tip{display:none}
+  #dock{gap:4px;padding:5px 6px 6px;border-radius:16px}
+  .win.max{height:calc(100% - 28px - 62px)!important}
+  .abb{height:160px;padding-bottom:40px}.abh{text-align:center}.abav{width:96px;height:96px;margin:-48px auto 0}.prof .loc{justify-content:center}.prof .btns{justify-content:center}.abb .bl{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  #mlist{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.mi svg{width:52px;height:52px}
+  .fm-body{grid-template-columns:1fr}.side{display:none}
+  .info{grid-template-columns:1fr}.info .cat{width:110px}
+  .sk{grid-template-columns:130px 1fr 36px}
+  .lab{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100%}
+  .phone{border-right:0;border-bottom:1px solid #000}.dev{width:180px;height:330px}
+  .http{grid-template-columns:1fr}
+  .paper{padding:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="power" role="button" tabindex="0" aria-label="Power on"><span id="pwr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.3a8 8 0 1 0 10 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>CLICK TO POWER ON<small>sound on for the full experience</small></div>
+<div id="grub"><div class="box"><div class="h">GNU GRUB  version 2.12</div>
+<div class="it on">*RazeOS GNU/Linux (Kali-based, Dr-RAze edition)</div><div class="it">Advanced options for RazeOS GNU/Linux</div><div class="it">Mobile Lab (Android emulator)</div><div class="it">Memory test (memtest86+)</div>
+<div class="f">The highlighted entry will be executed automatically in <span id="gs">3</span>s.</div></div></div>
+<div id="boot" hidden></div>
+<div id="splash" hidden><div class="logo" aria-label="DR-RAZE"></div><div class="tag">Mobile &amp; Web Application Security · R&amp;D at BugAsm</div><div class="bar"><div id="pf"></div></div><div id="ldt"></div></div>
+<div id="login" hidden><div class="t" id="lt"></div><div class="d" id="ld"></div><div class="av" id="lav"></div><div class="nm">Ayush Giri</div><div class="pw" id="lpw" aria-label="Password"></div><div class="st" id="lst"></div><div class="hint" id="lhint"></div></div>
+
+<div id="desk" hidden>
+  <canvas id="wall" aria-hidden="true"></canvas>
+  <div id="mbar">
+    <button id="logo" data-m="logo" aria-label="RazeOS menu" aria-expanded="false"></button>
+    <button id="appn" data-m="app" aria-expanded="false">Finder</button>
+    <button class="mm" data-m="File" aria-expanded="false">File</button><button class="mm" data-m="Edit" aria-expanded="false">Edit</button><button class="mm" data-m="View" aria-expanded="false">View</button><button class="mm" data-m="Window" aria-expanded="false">Window</button><button class="mm" data-m="Help" aria-expanded="false">Help</button>
+    <span class="msp"></span>
+    <button id="snd" aria-label="Mute music"></button>
+    <span class="mm" style="display:flex;padding:0 7px" title="Wi-Fi: connected" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="currentColor"/></svg></span>
+    <button id="spot" aria-label="Search apps and tools"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <span id="clock"></span>
+  </div>
+  <div id="icons"></div>
+  <div id="dockw"><nav id="dock" aria-label="Dock"></nav></div>
+  <div id="dd" class="pop dd" hidden role="menu"></div>
+  <div id="menu" class="pop" hidden role="dialog" aria-label="Launchpad">
+    <input id="msearch" placeholder="Search" aria-label="Search apps and tools" autocomplete="off">
+    <nav id="mcats"></nav><div id="mlist"></div>
+  </div>
+  <div id="note" role="status"><span id="note-i"></span><div><b id="note-t"></b><span id="note-m"></span></div></div>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const narrow=()=>innerWidth<720;
+
+/* ---------- ART ---------- */
+const CAT=(f,e,s,sw,lens)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="${s}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">
+<path d="M42 78L52 18L92 52Q100 50 108 52L148 18L158 78Q172 118 150 146Q130 172 100 172Q70 172 50 146Q28 118 42 78Z" fill="${f}"/>
+<path d="M56 34l26 22-24 10zM144 34l-26 22 24 10z" fill="${e}"/>
+<path d="M44 87h112v6H44zM48 90h46l-3 20q-2 14-17 14h-10q-14 0-16-14zM106 90h46l-2 20q-2 14-16 14h-10q-15 0-17-14z" fill="${lens}"/>
+<path d="M40 132l34 4M38 146l36-2M160 132l-34 4M162 146l-36-2M86 152q14 8 30-4" fill="none"/>
+<path d="M93 136h14l-7 8z" fill="#ff8fa3"/></g>
+<path d="M56 96h12l-10 12zM114 96h12l-10 12z" fill="rgba(120,220,255,.6)"/>
+<path d="M62 166q38 20 76 0" stroke="#3ddc84" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M100 174l12 5v7q0 7-12 11q-12-4-12-11v-7z" fill="#3ddc84"/><path d="M95 185l4 4 7-7" stroke="#06210f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const NEON_P=['M100 34L120 40L146 14L154 64Q170 96 160 136Q150 172 122 200L100 222L78 200Q50 172 40 136Q30 96 46 64L54 14L80 40Z','M62 54L58 30L76 46','M138 54L142 30L124 46','M90 46L100 56L110 46','M84 56L100 72L116 56','M76 68L100 92L124 68','M54 98Q74 84 94 97','M146 98Q126 84 106 97','M100 104L107 132L100 142L93 132Z','M50 118Q64 140 68 170','M150 118Q136 140 132 170','M82 150Q100 162 118 150','M88 174Q100 182 112 174','M92 175l3 8l3-7M102 176l3 7l3-8','M90 196L100 207L110 196'];
+const PANTHER=(id='a')=>`<svg viewBox="0 0 200 240" aria-hidden="true" class="neon"><defs>
+<filter id="ng${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="wg${id}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#ng${id})" fill="none" stroke="#a64dff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+${NEON_P.map((d,k)=>`<path pathLength="1" d="${d}" style="--d:${(k?.35+k*.07:0).toFixed(2)}s"/>`).join('')}
+<path pathLength="1" d="M30 150L58 154M28 164L60 162M170 150L142 154M172 164L140 162" stroke-width="1.8" opacity=".7" style="--d:1.4s"/></g>
+<g class="eye" filter="url(#wg${id})" fill="#fff"><path d="M62 108Q76 97 92 109Q76 116 62 108Z"/><path d="M138 108Q124 97 108 109Q124 116 138 108Z"/></g>
+<g fill="#a64dff" class="dots"><circle cx="80" cy="160" r="1.8"/><circle cx="74" cy="166" r="1.8"/><circle cx="120" cy="160" r="1.8"/><circle cx="126" cy="166" r="1.8"/></g></svg>`;
+const CAT_SOLID=()=>CAT('#1b2d52','#367bf0','#6aa2ff',3,'#05080f');
+const CAT_LINE=()=>CAT('rgba(54,123,240,.07)','rgba(54,123,240,.14)','#5b93ff',1.6,'rgba(4,8,16,.75)');
+const doc=(lab,c,tc='#fff')=>`<svg viewBox="0 0 48 48"><path d="M10 4h20l10 10v30H10z" fill="#e8ecf3"/><path d="M30 4v10h10z" fill="#b8c0cf"/><rect x="8" y="27" width="32" height="12" rx="2" fill="${c}"/><text x="24" y="36" font-family="JetBrains Mono,monospace" font-size="8" font-weight="800" fill="${tc}" text-anchor="middle">${lab}</text></svg>`;
+const folder=(c,glyph='')=>`<svg viewBox="0 0 48 48"><path d="M4 12a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v3H4z" fill="${c}" opacity=".65"/><path d="M4 17h40v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="${c}"/>${glyph}</svg>`;
+const tile=(ab,c)=>`<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="10" fill="${c}"/><rect x="4" y="4" width="40" height="20" rx="10" fill="#fff" opacity=".08"/><text x="24" y="30" font-family="JetBrains Mono,monospace" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${ab}</text></svg>`;
+const I={
+  folder:()=>folder('#367bf0'),
+  home:()=>folder('#367bf0','<path d="M24 21l-8 7h2.5v7h11v-7H32z" fill="#fff" opacity=".9"/>'),
+  certs:()=>folder('#c99a12','<circle cx="24" cy="28" r="6" fill="#fff" opacity=".9"/>'),
+  labdir:()=>folder('#1f9d60','<path d="M20 27a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z" fill="#fff" opacity=".9"/>'),
+  tools:()=>folder('#7c5cff','<path d="M19 34l8-8m-1-4a4 4 0 1 0 5 5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>'),
+  term:()=>`<svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="34" rx="5" fill="#141820" stroke="#4b5568" stroke-width="2"/><path d="M4 12a5 5 0 0 1 5-5h30a5 5 0 0 1 5 5v1H4z" fill="#2c3240"/><path d="M11 20l7 6-7 6" stroke="#3ddc84" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 33h13" stroke="#cfd6e4" stroke-width="3" stroke-linecap="round"/></svg>`,
+  lab:()=>`<svg viewBox="0 0 48 48"><rect x="12" y="3" width="24" height="42" rx="5" fill="#141820" stroke="#3ddc84" stroke-width="2"/><rect x="15" y="9" width="18" height="29" rx="2" fill="#0d2e1d"/><path d="M19.5 21a4.5 4.5 0 0 1 9 0v6a4.5 4.5 0 0 1-9 0z" fill="#3ddc84"/><path d="M17 23h3M28 23h3M17 27.5h3M28 27.5h3M21 16.5l-1.6-1.8M27 16.5l1.6-1.8" stroke="#3ddc84" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="41.5" r="1.5" fill="#4b5568"/></svg>`,
+  pdf:()=>doc('PDF','#e5322d'),txt:()=>doc('TXT','#5b6375'),apk:()=>doc('APK','#1f9d60'),js:()=>doc('JS','#e2b714','#1b1300'),xml:()=>doc('XML','#e8692c'),
+  cert:()=>`<svg viewBox="0 0 48 48"><path d="M16 26l-5 17 7-3 4 6 4-13zM32 26l5 17-7-3-4 6-4-13z" fill="#367bf0"/><circle cx="24" cy="18" r="13" fill="#ffc845"/><circle cx="24" cy="18" r="9" fill="none" stroke="#9a6b00" stroke-width="2"/><path d="M19 18l4 4 7-8" stroke="#9a6b00" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  user:()=>`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#16243f" stroke="#367bf0" stroke-width="2"/><circle cx="24" cy="19" r="7" fill="#9cc0ff"/><path d="M11 37c3-7 8-10 13-10s10 3 13 10" fill="#9cc0ff"/></svg>`,
+  contact:()=>`<svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="5" fill="#0a66c2"/><path d="M8 14l16 12 16-12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
+  trash:()=>`<svg viewBox="0 0 48 48"><path d="M12 14h24l-2 28H14z" fill="#8b93a5"/><rect x="9" y="9" width="30" height="5" rx="2" fill="#cfd6e4"/><path d="M19 19v18M24 19v18M29 19v18" stroke="#5b6375" stroke-width="2"/></svg>`,
+  radio:()=>`<svg viewBox="0 0 48 48"><rect x="5" y="16" width="38" height="25" rx="5" fill="#ff8a3d"/><circle cx="16" cy="28.5" r="7" fill="#3a1d07"/><circle cx="16" cy="28.5" r="3" fill="#ff8a3d"/><rect x="27" y="23" width="11" height="3" rx="1.5" fill="#3a1d07"/><rect x="27" y="29" width="11" height="3" rx="1.5" fill="#3a1d07"/><path d="M12 16l20-9" stroke="#cfd6e4" stroke-width="2" stroke-linecap="round"/></svg>`,
+  logo:()=>CAT('#367bf0','#9cc0ff','#367bf0',0,'#05080f'),
+};
+let GI=0;
+const sq=(a,b,g)=>{const id='sq'+(GI++);return `<svg viewBox="0 0 64 64"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#${id})"/><rect x="3.5" y="3.5" width="57" height="57" rx="13.5" fill="none" stroke="rgba(255,255,255,.22)"/>${g}</svg>`};
+const MI={
+  files:()=>sq('#6cc4ff','#1f7ae0','<path d="M14 22a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#fff" opacity=".95"/><path d="M14 28h36" stroke="#1f7ae0" stroke-width="2" opacity=".5"/>'),
+  launch:()=>sq('#5a5f73','#2b2e3b',[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${15+c*13}" y="${15+r*13}" width="9" height="9" rx="2.5" fill="${['#ff6b6b','#ffd166','#06d6a0','#4cc9f0','#b48cff','#ff9f1c','#f72585','#90be6d','#e9ecef'][r*3+c]}"/>`).join('')).join('')),
+  term:()=>sq('#3a3d48','#14151b','<rect x="10" y="12" width="44" height="40" rx="5" fill="#0b0c10"/><path d="M17 25l8 6-8 6" stroke="#3ddc84" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 39h14" stroke="#e6e8ef" stroke-width="3.4" stroke-linecap="round"/>'),
+  user:()=>sq('#a879ff','#6a35e0','<text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="34" fill="#fff">i</text>'),
+  lab:()=>sq('#4be39a','#11905a','<rect x="21" y="9" width="22" height="46" rx="5" fill="#0b2a1b"/><rect x="24" y="14" width="16" height="32" rx="2" fill="#1d5c3d"/><path d="M27.5 28a4.5 4.5 0 0 1 9 0v6a4.5 4.5 0 0 1-9 0z" fill="#4be39a"/><path d="M25 30h3M36 30h3M25 34.5h3M36 34.5h3M29 23.5l-1.6-1.8M35 23.5l1.6-1.8" stroke="#4be39a" stroke-width="1.6" stroke-linecap="round"/>'),
+  proj:()=>sq('#8f7bff','#4b3bd1','<text x="32" y="43" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="800" font-size="24" fill="#fff">{ }</text>'),
+  certapp:()=>sq('#ffd36b','#f09a12','<path d="M24 36l-6 16 7-3 4 6 3-13zM40 36l6 16-7-3-4 6-3-13z" fill="#fff" opacity=".9"/><circle cx="32" cy="27" r="13" fill="#fff"/><circle cx="32" cy="27" r="9" fill="none" stroke="#f09a12" stroke-width="2.4"/><path d="M27 27l4 4 7-8" stroke="#f09a12" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  cv:()=>sq('#ff7a6b','#d93a2b','<path d="M18 10h20l10 10v34H18z" fill="#fff"/><path d="M38 10v10h10z" fill="#ffd0c9"/><text x="33" y="44" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-weight="800" font-size="13" fill="#d93a2b">CV</text>'),
+  contact:()=>sq('#5ec6ff','#1b74e4','<text x="32" y="44" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-weight="800" font-size="32" fill="#fff">@</text>'),
+  radio:()=>sq('#ff6b8b','#e3264f','<path d="M27 42V19l17-4v23" stroke="#fff" stroke-width="3.4" fill="none" stroke-linejoin="round"/><circle cx="22.5" cy="42.5" r="5.5" fill="#fff"/><circle cx="39.5" cy="38.5" r="5.5" fill="#fff"/>'),
+  notes:()=>sq('#fff3b0','#ffd84d','<path d="M14 28h36M14 36h36M14 44h24" stroke="#b08a1c" stroke-width="2.4" stroke-linecap="round"/>'),
+  bug:()=>sq('#ff4a55','#a3101a','<text x="32" y="43" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-weight="900" font-size="26" fill="#fff">B</text>'),
+  trash:()=>`<svg viewBox="0 0 64 64"><path d="M16 18h32l-3 38a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4z" fill="rgba(220,226,240,.55)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><rect x="12" y="12" width="40" height="6" rx="3" fill="rgba(230,234,244,.85)"/><path d="M26 24v30M32 24v30M38 24v30" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/></svg>`,
+};
+const LOGO='<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5.2-3.4 9.4-8 11-4.6-1.6-8-5.8-8-11V5z" fill="currentColor"/><path d="M9.3 16V8h3.4a2.3 2.3 0 0 1 0 4.6H9.3M12.4 12.6L15 16" stroke="#1b1d2a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ico=n=>(MI[n]||I[n]||I.txt)();
+const SV={min:'<svg viewBox="0 0 12 12"><path d="M2 9h8" stroke="currentColor" stroke-width="1.6"/></svg>',max:'<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',close:'<svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.6"/></svg>',
+  on:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  off:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="#ff4d5e" stroke-width="2" stroke-linecap="round"/></svg>'};
+
+/* ---------- DATA ---------- */
+const HOME='/home/raze';
+const CERTS=[
+  {f:'Android-App-Hacking-Black-Belt.cert',title:'Android App Hacking - Black Belt Edition',by:'Udemy · Instructor Roman Stuehler · 54.5 hours',d:'5 Dec 2026',url:'https://ude.my/UC-5180cc24-740f-4a7b-bcb6-2e292729c61c'},
+  {f:'DCjSP.cert',title:'Defronix Certified Junior Security Professional (DCjSP)',by:'Defronix Cyber Security',d:'20 Sep 2026'},
+  {f:'Advent-of-Cyber-2025.cert',title:'Advent of Cyber 2025 · 24 challenges',by:'TryHackMe',d:'25 Dec 2025'},
+  {f:'CPPS.cert',title:'Certified Phishing Prevention Specialist (CPPS)',by:'Hack & Fix Academy',d:'18 Dec 2025'},
+  {f:'OOP-Java.cert',title:'Object Oriented Programming through Java',by:'CodeTantra · Parul University',d:'9 Dec 2025'},
+  {f:'Network-Addressing.cert',title:'Network Addressing and Basic Troubleshooting',by:'Cisco Networking Academy',d:'6 Dec 2025'},
+  {f:'CCEP.cert',title:'Certified Cybersecurity Educator Professional (CCEP)',by:'Red Team Leaders',d:'3 Dec 2025'},
+  {f:'Ethical-Hacker.cert',title:'Ethical Hacker',by:'Cisco Networking Academy',d:'3 Dec 2025'},
+  {f:'Intro-to-Cybersecurity.cert',title:'Introduction to Cybersecurity (verified credential)',by:'Cisco Networking Academy',d:'3 Dec 2025'},
+  {f:'CAPIE.cert',title:'Certified API Hacking Expert (CAPIE)',by:'TheXSSRat',d:'1 Dec 2025'},
+  {f:'Vadodara-Hackathon-6.cert',title:'Vadodara Hackathon 6.0 · Participant',by:'PIERC, Parul University',d:'Sep 2025'}
+];
+const SKILLS=[['Mobile / Android pentesting',85],['Frida & SMALI',75],['Web app security',90],['Burp Suite',88],['API hacking',80],['Network & Nmap',78],['Metasploit',75],['AI security',70]];
+const TOOLS=[
+ ['Mobile Security','Frida','Fr','#ef6456','https://frida.re','Dynamic instrumentation'],
+ ['Mobile Security','Objection','Ob','#7c5cff','https://github.com/sensepost/objection','Runtime mobile exploration'],
+ ['Mobile Security','JADX','JX','#2f8f5b','https://github.com/skylot/jadx','DEX to Java decompiler'],
+ ['Mobile Security','Apktool','Ak','#1f9d60','https://apktool.org','Decode and rebuild APKs'],
+ ['Mobile Security','MobSF','Mb','#2563eb','https://github.com/MobSF/Mobile-Security-Framework-MobSF','Automated mobile scanner'],
+ ['Mobile Security','ADB','AD','#0f9d58','https://developer.android.com/tools/adb','Android Debug Bridge'],
+ ['Mobile Security','Drozer','Dz','#b45309','https://github.com/WithSecureLabs/drozer','Android attack surface'],
+ ['Web Application','Burp Suite','Bp','#ff6633','https://portswigger.net/burp','Intercepting proxy'],
+ ['Web Application','OWASP ZAP','ZP','#00549e','https://www.zaproxy.org','Web app scanner'],
+ ['Web Application','SQLMap','SQ','#c21f2f','https://sqlmap.org','SQL injection automation'],
+ ['Web Application','FFuf','Ff','#0e7490','https://github.com/ffuf/ffuf','Web fuzzer'],
+ ['Information Gathering','Nmap','Nm','#1f6feb','https://nmap.org','Network scanner'],
+ ['Information Gathering','Amass','Am','#6d28d9','https://github.com/owasp-amass/amass','Subdomain enumeration'],
+ ['Reverse Engineering','Ghidra','Gh','#b91c1c','https://ghidra-sre.org','Native library reversing'],
+ ['Reverse Engineering','Radare2','r2','#475569','https://rada.re','Reversing framework'],
+ ['Exploitation','Metasploit','MF','#1d4ed8','https://www.metasploit.com','Exploitation framework'],
+ ['Sniffing & Spoofing','Wireshark','Ws','#1679a7','https://www.wireshark.org','Packet analysis'],
+ ['Sniffing & Spoofing','mitmproxy','mp','#a21caf','https://mitmproxy.org','TLS-capable proxy'],
+ ['Password Attacks','Hashcat','Hc','#30343f','https://hashcat.net','GPU hash cracking'],
+ ['Password Attacks','John the Ripper','JR','#7f1d1d','https://www.openwall.com/john/','Password cracker'],
+].map(([cat,n,ab,c,url,d])=>({cat,n,ab,c,url,d}));
+
+const ABOUT=`NAME      Ayush Giri
+ALIAS     Dr-RAze
+ROLE      Research & Development (R&D), BugAsm
+ALSO      VAPT Intern
+SCHOOL    Parul University, B.Tech '28
+FOCUS     Mobile (Android) pentesting, web app
+          security, API hacking, AI security
+
+I take apps apart: decompile them, hook them with
+Frida, patch their SMALI, intercept their traffic
+and write up what broke and how to fix it.
+
+Open to bug bounty collabs, security research
+internships and CTF teams.`;
+const BLACKBELT=`COURSE    Android App Hacking - Black Belt Edition
+BY        Roman Stuehler (Udemy)
+LENGTH    54.5 hours · 141 of 141 complete
+DONE      5 Dec 2026
+VERIFY    ude.my/UC-5180cc24-740f-4a7b-bcb6-2e292729c61c
+
+WHAT I PRACTISED
+- ADB, emulators, Android x86 VM and developer options
+- Bluetooth Low Energy traffic analysis
+- AndroidManifest review; exploiting exported Activities,
+  BroadcastReceivers and ContentProviders
+  (SQL injection and path traversal)
+- Decompiling and reconstructing Java; call and flow
+  graphs for heavily obfuscated apps
+- Reading, writing and debugging SMALI; injecting own
+  code into existing apps (game mods: infinite lives,
+  invisibility, fire rate)
+- Root detection bypass with SMALI and Frida
+- Man-in-the-middle and certificate pinning bypass
+- Frida: hooking the PRNG, memory scanning, UI thread,
+  writing a trainer
+- Reversing native C libraries with Ghidra
+- Deep, web and app links; WebViews and
+  JavaScriptInterfaces; XSS and SQL injection`;
+const MANIFEST=[
+ ['<manifest package="com.demo.bank">'],
+ ['  <application'],
+ ['      android:debuggable="true"',1],
+ ['      android:allowBackup="true"',1],
+ ['      android:networkSecurityConfig="@xml/pinning">'],
+ ['    <activity android:name=".LoginActivity" android:exported="true">'],
+ ['      <intent-filter> MAIN / LAUNCHER </intent-filter>'],
+ ['    </activity>'],
+ ['    <activity android:name=".LoanActivity"'],
+ ['              android:exported="true" />',1],
+ ['  </application>'],
+ ['</manifest>'],
+ [''],
+ ['<!-- res/values/strings.xml -->',0,1],
+ ['<string name="api_key">sk_demo_4f9a1c0b77e2</string>',1]];
+const FRIDA=`// bypass.js · lab script for the demo app
+Java.perform(() => {
+  // 1. root detection: always report "not rooted"
+  const Root = Java.use('com.demo.bank.security.RootCheck');
+  Root.isDeviceRooted.implementation = function () {
+    console.log('[+] RootCheck.isDeviceRooted() -> false');
+    return false;
+  };
+
+  // 2. OkHttp certificate pinning: skip the check
+  const Pinner = Java.use('okhttp3.CertificatePinner');
+  Pinner.check.overload('java.lang.String', 'java.util.List')
+    .implementation = function (host) {
+      console.log('[+] pinning bypassed for ' + host);
+    };
+});`;
+const F=(n,t,c)=>({n,t,c});
+const FS={
+  [HOME]:[F('Projects','dir'),F('Mobile-Lab','dir'),F('Certificates','dir'),F('Tools','dir'),F('Resume.pdf','pdf'),F('about.txt','txt',ABOUT),F('contact.txt','txt',`LinkedIn   linkedin.com/in/drraze
+Web        bugasm.ai
+
+Best way to reach me: a LinkedIn message.`)],
+  [HOME+'/Projects']:[
+    F('BugAsm-RnD.txt','txt',`PROJECT   BugAsm
+ROLE      Research & Development department
+STATUS    Ongoing
+
+Security research, labs and write-ups on offensive
+security: mobile app testing, networking
+fundamentals, Metasploit, Burp Suite and Netcat.
+
+URL       bugasm.ai`),
+    F('VAPT-Internship.txt','txt',`PROJECT   VAPT Internship
+STATUS    Ongoing
+TYPE      Vulnerability Assessment & Penetration Testing
+
+Assessing real web applications, finding
+vulnerabilities and documenting them in reports.`),
+    F('Android-Black-Belt-Labs.txt','txt',BLACKBELT),
+    F('AttendanceMate.txt','txt',`PROJECT   AttendanceMate
+STATUS    Shipped
+TYPE      Web tool
+
+Calculates attendance percentage and tells
+engineering students how many classes they can
+still miss while staying above the minimum.`)],
+  [HOME+'/Mobile-Lab']:[F('demobank.apk','apk'),F('bypass.js','js',FRIDA),F('AndroidManifest.xml','xml',MANIFEST.map(l=>l[0]).join('\n')),F('MASVS-checklist.txt','txt',`OWASP MASVS v2 · what I check on every Android app
+
+MASVS-STORAGE     secrets in prefs, DBs, logs, backups
+MASVS-CRYPTO      hardcoded keys, weak algorithms
+MASVS-AUTH        server-side checks, IDOR, session
+MASVS-NETWORK     TLS config, pinning, cleartext
+MASVS-PLATFORM    exported components, intents,
+                  deep links, WebViews
+MASVS-CODE        outdated libs, input validation
+MASVS-RESILIENCE  root/debug/tamper detection
+MASVS-PRIVACY     data minimisation, permissions`)],
+  [HOME+'/Certificates']:CERTS.map(c=>F(c.f,'cert',c)),
+  [HOME+'/Tools']:TOOLS.map(t=>({n:t.n,t:'app',url:t.url,tool:t}))
+};
+
+/* ---------- WINDOW MANAGER ---------- */
+let Z=10,casc=0,WS=1;const W={};
+function win(key,title,html,o={}){
+  if(W[key]){const e=W[key];e.classList.remove('min');if(e._ws!=WS)setWS(e._ws);focus(e);return e}
+  const el=document.createElement('section');el.className='win';el.setAttribute('aria-label',title);
+  const w=Math.min(o.w||640,innerWidth-16),h=Math.min(o.h||440,innerHeight-120);
+  el.style.width=w+'px';el.style.height=h+'px';
+  el.style.left=Math.max(8,Math.min((innerWidth>1100?120:40)+casc*30,innerWidth-w-120))+'px';
+  el.style.top=Math.max(36,Math.min(40+casc*28,innerHeight-h-86))+'px';casc=(casc+1)%8;
+  el.innerHTML=`<header class="tb"><div class="tl"><button class="wb c" aria-label="Close">${SV.close}</button><button class="wb n" aria-label="Minimize">${SV.min}</button><button class="wb x" aria-label="Zoom">${SV.max}</button></div><div class="tt">${esc(title)}</div><span class="tsp">${o.tb||''}</span></header><div class="cnt">${html}</div>`;
+  if(narrow())el.classList.add('max');
+  $('#desk').append(el);W[key]=el;el._title=title;el._icon=o.icon||'term';el._ws=WS;
+  el.addEventListener('pointerdown',()=>focus(el));el._app=o.app||key;
+  $('.c',el).onclick=e=>{e.stopPropagation();play('close');el.remove();delete W[key];syncTasks()};
+  $('.n',el).onclick=e=>{e.stopPropagation();el.classList.add('min');el.classList.remove('focus');syncTasks()};
+  $('.x',el).onclick=()=>el.classList.toggle('max');
+  drag(el,$('.tb',el));focus(el);play('open');return el;
+}
+function focus(el){if(el.classList.contains('focus')&&+el.style.zIndex==Z)return;$$('.win.focus').forEach(w=>w.classList.remove('focus'));el.classList.add('focus');el.style.zIndex=++Z;syncTasks()}
+function drag(el,h){
+  let sx=null,sy,ox,oy;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||el.classList.contains('max'))return;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;h.setPointerCapture(e.pointerId)});
+  h.addEventListener('pointermove',e=>{if(sx==null)return;el.style.left=Math.max(-el.offsetWidth+100,Math.min(innerWidth-100,ox+e.clientX-sx))+'px';el.style.top=Math.max(28,Math.min(innerHeight-60,oy+e.clientY-sy))+'px'});
+  h.addEventListener('pointerup',()=>sx=null);
+  h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))el.classList.toggle('max')});
+}
+function syncTasks(){
+  const f=Object.values(W).find(w=>w.classList.contains('focus')&&!w.classList.contains('min'));
+  $('#appn').textContent=f?f._title.split(' · ')[0]:'Finder';
+  $$('#dock .dk').forEach(b=>b.classList.toggle('act',Object.values(W).some(w=>w._app==b.dataset.a)));
+}
+function setWS(){}
+
+/* ---------- FILE MANAGER ---------- */
+const typeIcon=it=>it.t=='dir'?({Projects:'folder','Mobile-Lab':'labdir',Certificates:'certs',Tools:'tools'}[it.n]||'folder'):it.t=='app'?null:it.t;
+const SIDE=[['Home',HOME,'home'],['Projects',HOME+'/Projects','folder'],['Mobile-Lab',HOME+'/Mobile-Lab','labdir'],['Certificates',HOME+'/Certificates','certs'],['Tools',HOME+'/Tools','tools']];
+function openFiles(path){
+  let el=W.files;
+  if(!el){
+    el=win('files','Home',`<div class="fm"><div class="fm-tool"><button data-nav="back" aria-label="Back">&#8249;</button><button data-nav="up" aria-label="Parent folder">&#8593;</button><span class="path"></span></div>
+    <div class="fm-body"><nav class="side"><div class="side-h">Places</div>${SIDE.map(([n,p,i])=>`<button data-go="${p}">${ico(i)}${n}</button>`).join('')}</nav><div class="grid"></div></div><div class="fst"></div></div>`,{w:760,h:480,icon:'home'});
+    el._hist=[];
+    $$('[data-go]',el).forEach(b=>b.onclick=()=>fmGo(el,b.dataset.go));
+    $('[data-nav=back]',el).onclick=()=>{const p=el._hist.pop();if(p)fmGo(el,p,true)};
+    $('[data-nav=up]',el).onclick=()=>{if(el._path!=HOME)fmGo(el,el._path.slice(0,el._path.lastIndexOf('/')))};
+  }
+  fmGo(el,path||HOME,true);
+}
+function fmGo(el,path,noHist){
+  if(!noHist&&el._path)el._hist.push(el._path);
+  el._path=path;$('.path',el).textContent=path;
+  const name=path==HOME?'Home':path.split('/').pop();$('.tt',el).textContent=name;el._title=name;syncTasks();
+  $$('[data-go]',el).forEach(b=>b.classList.toggle('on',b.dataset.go==path));
+  const g=$('.grid',el);g.innerHTML='';const items=FS[path]||[];
+  for(const it of items){
+    const isApp=it.t=='app',node=document.createElement(isApp?'a':'button');node.className='fi';
+    if(isApp){node.href=it.url;node.target='_blank';node.rel='noopener';node.title=it.tool.d}
+    node.innerHTML=(isApp?tile(it.tool.ab,it.tool.c):ico(typeIcon(it)))+`<span>${esc(it.n)}</span>`;
+    if(!isApp){node.onclick=()=>{$$('.sel',g).forEach(s=>s.classList.remove('sel'));node.classList.add('sel');if(narrow()||it.t=='dir')openItem(path,it,el)};node.ondblclick=()=>openItem(path,it,el)}
+    g.append(node);
+  }
+  $('.fst',el).textContent=`${items.length} items · double-click to open`;
+}
+function openItem(path,it,fm){
+  const full=path+'/'+it.n;
+  if(it.t=='dir')return fm?fmGo(fm,full):openFiles(full);
+  if(it.t=='pdf')return openResume();
+  if(it.t=='apk')return openLab();
+  if(it.t=='cert')return openCert(it.c);
+  win('t:'+full,it.n,`<pre class="txt">${esc(it.c)}</pre>`,{w:600,h:440,icon:it.t});
+}
+function openCert(c){
+  play('passed');
+  win('c:'+c.f,c.f,`<div class="certv"><div class="cert"><div class="k">CERTIFICATE OF ACHIEVEMENT</div><h2>${esc(c.title)}</h2><div class="to">awarded to</div><div class="nm">AYUSH GIRI</div><div class="to">${esc(c.by)} · ${esc(c.d)}</div>${c.url?`<div style="margin-top:14px"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">Verify credential</a></div>`:''}${I.cert()}</div></div>`,{w:620,h:470,icon:'cert'});
+}
+
+/* ---------- ABOUT (neofetch) ---------- */
+async function restart(){
+  closePops();stopRadio();play('close');const dk=$('#desk');dk.classList.add('closing');await sleep(650);
+  const r=document.createElement('div');r.id='rs';r.innerHTML=LOGO.replace('<svg','<svg class="lg"')+'<div class="sp" aria-hidden="true"></div><div class="rt" role="status">Restarting…</div>';document.body.append(r);
+  r.offsetWidth;r.classList.add('on');await sleep(2600);
+  try{sessionStorage.setItem('rz-restart','1')}catch(e){}location.reload();
+}
+function openInfo(){
+  const top=CERTS.slice(0,4);
+  win('info','About Me',`<div class="prof">
+  <div class="abb" role="img" aria-label="BugAsm banner: Cybersecurity x AI Security"><div class="bl l">DEFEND<br>LEARN<br>HACK<br>SECURE</div><div class="bl r">SECURE<br>AI<br>BUILD<br>RESPONSIBLY</div><div class="bw">BUG<span>ASM</span></div><div class="bt">CYBERSECURITY <i>×</i> AI SECURITY</div></div>
+  <div class="abh"><div class="abav" role="img" aria-label="Dr-RAze avatar"></div>
+    <h1>Ayush Giri</h1><div class="hd">@Dr-RAze · Research &amp; Development, BugAsm</div>
+    <div class="loc"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>B.Tech, Parul University '28 · VAPT Intern</div>
+    <p class="mot">I take mobile and web apps apart, find what breaks, and write it up so it gets fixed.</p>
+    <div class="btns"><button class="run" data-a="resume">View Resume</button><button class="btn ghost" data-a="lab">Mobile Lab</button><button class="btn ghost" data-a="contact">Contact</button><a class="btn ghost" href="https://bugasm.ai/" target="_blank" rel="noopener">bugasm.ai ↗</a></div>
+  </div>
+  <p class="bio">Cybersecurity student focused on Android app pentesting, web application security, API hacking and AI security.</p>
+  <p class="bio">In the R&amp;D department at BugAsm, a cybersecurity and AI security community, I build hands-on labs and write-ups on mobile app testing, Metasploit, Burp Suite, Netcat and networking. As a VAPT intern I test real web applications and document what I find in clear reports.</p>
+  <div class="stats"><div class="stat"><b>${CERTS.length}</b><span>certifications earned</span></div><div class="stat"><b>54.5h</b><span>Android App Hacking · Black Belt</span></div><div class="stat"><b>${TOOLS.length}+</b><span>security tools in my arsenal</span></div><div class="stat"><b>R&amp;D</b><span>security research at BugAsm</span></div></div>
+  <div class="sec">Experience</div>
+  <div class="xp"><div class="xh"><b>BugAsm <i>· Research &amp; Development</i></b><em>Current</em></div><ul><li>Security research and hands-on labs on Android app testing: SMALI patching, Frida hooking, root detection and certificate pinning bypass.</li><li>Write-ups on Metasploit, Burp Suite, Netcat and networking fundamentals for the BugAsm community.</li></ul></div>
+  <div class="xp"><div class="xh"><b>VAPT Intern</b><em>Current</em></div><ul><li>Vulnerability assessment and penetration testing of web applications.</li><li>Findings written up with reproduction steps, impact and remediation.</li></ul></div>
+  <div class="sec">Skills</div>
+  <div class="chips">${['Android pentesting','Frida','SMALI','JADX','Apktool','Objection','Ghidra','SSL pinning bypass','Burp Suite','API hacking','Web app security','Metasploit','Nmap','Netcat','OWASP MASVS','AI security'].map(s=>`<span>${s}</span>`).join('')}</div>
+  <div class="sec">Certifications</div>
+  <div class="cl">${top.map((c,i)=>`<button data-ci="${i}"><span>${esc(c.title)}</span><small>${esc(c.d)}</small></button>`).join('')}<button data-a="certs"><span>See all ${CERTS.length} certificates</span><small>›</small></button></div>
+  </div>`,{w:820,h:Math.min(640,innerHeight-110),app:'info',tb:'<button class="tbtn" data-a="resume">Resume</button>'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b)openCert(CERTS[+b.dataset.ci])});
+function openResume(){
+  win('resume','Resume.pdf',`<div class="pdfv"><div class="paper">
+<h1>Ayush Giri</h1><div class="role">Dr-RAze · Mobile &amp; Web Application Security · R&amp;D at BugAsm</div>
+<div class="lk">linkedin.com/in/drraze · bugasm.ai</div>
+<h3>Summary</h3><p>Cybersecurity student focused on Android app pentesting, web application security, API hacking and AI security. Works in the Research &amp; Development department at BugAsm and as a VAPT intern. Completed Android App Hacking: Black Belt Edition (54.5 hours) covering SMALI, Frida, reverse engineering and certificate pinning bypass.</p>
+<h3>Experience</h3>
+<div class="row">Research &amp; Development, BugAsm<span>Current</span></div><p>R&amp;D department: security research, labs and write-ups on mobile app testing, Metasploit, Burp Suite, Netcat and networking fundamentals.</p>
+<div class="row">VAPT Intern<span>Current</span></div><p>Vulnerability assessment and penetration testing of web applications, with findings documented in reports.</p>
+<h3>Projects</h3>
+<div class="row">Android app hacking labs</div><p>Root detection and certificate pinning bypass with Frida and SMALI, exported component exploitation, native library reversing with Ghidra.</p>
+<div class="row">AttendanceMate</div><p>Web tool that calculates attendance percentage and predicts how many classes a student can still miss.</p>
+<h3>Skills</h3><p>Android pentesting (ADB, JADX, Apktool, SMALI, Frida, Objection, Ghidra, SSL pinning bypass) · Web application security · API hacking · Burp Suite · Metasploit · Nmap · Netcat · Networking · AI security · OWASP MASVS / MASTG</p>
+<h3>Certifications &amp; Achievements</h3>${CERTS.map(c=>`<div class="row">${esc(c.title)}<span>${esc(c.d)}</span></div><p>${esc(c.by)}</p>`).join('')}
+<h3>Education</h3><div class="row">B.Tech, Parul University<span>2028</span></div>
+</div></div>`,{w:760,h:580,icon:'pdf'});
+}
+function openContact(){
+  win('contact','Contact',`<div class="list">
+  <a class="row2" href="https://www.linkedin.com/in/drraze/" target="_blank" rel="noopener"><span class="av" style="background:#0a66c2;color:#fff">in</span><span><b>LinkedIn</b><small>linkedin.com/in/drraze</small></span></a>
+  <a class="row2" href="https://bugasm.ai/" target="_blank" rel="noopener"><span class="av" style="background:#ffc845;color:#1b1300">B</span><span><b>BugAsm</b><small>bugasm.ai · R&amp;D</small></span></a>
+  <div class="row2"><span class="av" style="background:#1f9d60;color:#fff">?</span><span><b>Open to</b><small>Bug bounty collabs · security research internships · CTF teams</small></span></div></div>`,{w:420,h:330,icon:'contact'});
+}
+
+/* ---------- MOBILE LAB ---------- */
+const LS={done:new Set(),root:true,owned:false};
+const FINDS=[
+ [1,'h','android:debuggable="true" in a release build','MASVS-RESILIENCE'],
+ [1,'h','Exported LoanActivity reachable without a permission','MASVS-PLATFORM'],
+ [1,'m','Hardcoded API key in res/values/strings.xml','MASVS-CRYPTO'],
+ [1,'m','android:allowBackup="true" lets adb back up app data','MASVS-STORAGE'],
+ [2,'m','Root detection runs only on the client and is bypassed with Frida','MASVS-RESILIENCE'],
+ [2,'l','Certificate pinning bypassed on a rooted device','MASVS-NETWORK'],
+ [3,'h',"IDOR: /api/v1/accounts/{id} returns other customers' data",'MASVS-AUTH'],
+];
+const SEV={h:'HIGH',m:'MED',l:'LOW'};
+const fd=f=>`<div class="fd"><span class="sev ${f[1]}">${SEV[f[1]]}</span><span>${esc(f[2])}</span><small>${f[3]}</small></div>`;
+async function stream(pre,lines,d=110){pre.innerHTML='';for(const l of lines){pre.insertAdjacentHTML('beforeend',l+'\n');pre.scrollTop=1e9;play('key');await sleep(d)}}
+const LTABS=[
+ {n:'1 · Recon',r:p=>{p.innerHTML=`<h4>Recon: find the app and pull the APK</h4><p>Connect to the rooted emulator over ADB, find the package, pull it and decode it.</p><button class="run">Run recon</button><pre class="code out"></pre>`;
+   $('.run',p).onclick=async e=>{e.target.disabled=true;await stream($('.out',p),['<span class="g">$</span> adb devices','List of devices attached','emulator-5554   device','<span class="g">$</span> adb shell pm list packages | grep demo','package:com.demo.bank','<span class="g">$</span> adb shell pm path com.demo.bank','package:/data/app/com.demo.bank-1/base.apk','<span class="g">$</span> adb pull /data/app/com.demo.bank-1/base.apk demobank.apk','1 file pulled. 6.2 MB/s (4821337 bytes)','<span class="g">$</span> apktool d demobank.apk -o demobank','I: Decoding AndroidManifest.xml with resources...','I: Baksmaling classes.dex...','I: Copying assets and libs...','<span class="g">[done] APK decoded into ./demobank</span>']);done(0)}}},
+ {n:'2 · Static',r:p=>{p.innerHTML=`<h4>Static analysis</h4><p>Read the decoded AndroidManifest.xml and resources. Red lines are problems.</p><pre class="code">${MANIFEST.map(([l,b,c])=>`<span class="${b?'bad':c?'cm':''}">${esc(l)}</span>`).join('\n')}</pre><button class="run">Run static checks</button><div class="finds"></div>`;
+   $('.run',p).onclick=async e=>{e.target.disabled=true;const box=$('.finds',p);for(const f of FINDS.filter(f=>f[0]==1)){box.insertAdjacentHTML('beforeend',fd(f));play('beep');await sleep(350)}done(1)}}},
+ {n:'3 · Frida',r:p=>{p.innerHTML=`<h4>Dynamic: hook the app with Frida</h4><p>The app refuses to run on a rooted phone and pins its TLS certificate. One script turns off both checks at runtime.</p><pre class="code">${esc(FRIDA)}</pre><button class="run">Inject: frida -U -f com.demo.bank -l bypass.js</button><pre class="code out"></pre>`;
+   $('.run',p).onclick=async e=>{e.target.disabled=true;await stream($('.out',p),['     ____','    / _  |   Frida 16.x - A world-class dynamic instrumentation toolkit','   | (_| |','    > _  |   Commands: help, %resume, exit','   /_/ |_|','Spawned `com.demo.bank`. Resuming main thread!','<span class="g">[+] RootCheck.isDeviceRooted() -> false</span>','<span class="g">[+] pinning bypassed for api.demo-bank.lab</span>','<span class="y">[*] app is running · traffic now visible in the proxy</span>'],170);LS.root=false;phone();play('passed');done(2)}}},
+ {n:'4 · Traffic',r:p=>{
+   if(LS.root){p.innerHTML=`<h4>Intercept the API traffic</h4><p>Proxy: Burp Suite on 127.0.0.1:8080.</p><pre class="code"><span class="r">javax.net.ssl.SSLPeerUnverifiedException: Certificate pinning failure!
+  Peer certificate chain: CN=PortSwigger CA
+  Pinned certificates for api.demo-bank.lab: sha256/9x7Q...</span></pre><p>The app does not trust the proxy. Run step 3 (Frida) first.</p><button class="btn ghost" data-go="2">Go to Frida</button>`;$('[data-go]',p).onclick=()=>labTab(2);return}
+   p.innerHTML=`<h4>Intercept the API traffic</h4><p>Pinning is off, so Burp sees the requests. After sign-in the app asks for account 1002. Try 1001.</p>
+   <div class="http"><div><h5>Request</h5><pre class="code req">GET /api/v1/accounts/<b class="y">1002</b> HTTP/2
+Host: api.demo-bank.lab
+Authorization: Bearer eyJhbGciOi...raze
+User-Agent: okhttp/4.12.0</pre></div><div><h5>Response</h5><pre class="code res">HTTP/2 200 OK
+Content-Type: application/json
+
+{"id":1002,"owner":"raze",
+ "balance":"12,400.00"}</pre></div></div>
+   <button class="run">Change id to 1001 and forward</button><div class="finds"></div>`;
+   $('.run',p).onclick=async e=>{e.target.disabled=true;$('.req b',p).textContent='1001';play('key');await sleep(500);
+     $('.res',p).innerHTML=esc('HTTP/2 200 OK\nContent-Type: application/json\n\n')+'<span class="r">'+esc('{"id":1001,"owner":"another customer",\n "balance":"48,250.00"}')+'</span>';
+     play('siren');LS.owned=true;phone();$('.finds',p).innerHTML=fd(FINDS[6]);done(3)}}},
+ {n:'5 · Report',r:p=>{const list=FINDS.filter(f=>LS.done.has(f[0]));
+   p.innerHTML=`<h4>Findings report</h4><p>Mapped to OWASP MASVS v2. ${list.length?`${list.length} of ${FINDS.length} findings so far.`:'Run the steps to fill the report.'}</p><div class="finds">${list.map(fd).join('')}</div>
+   ${LS.done.size==4?`<p style="margin-top:14px;color:var(--grn)">Lab complete. Fixes: ship release builds without debuggable, protect or unexport LoanActivity, move the key server-side, check account ownership on the server, and treat root and pinning checks as speed bumps, not security.</p>`:''}`}},
+];
+function done(i){LS.done.add(i);const el=W.lab;if(!el)return;const b=$(`.tabs [data-t="${i}"]`,el);b&&b.classList.add('done');
+  $('.lp',el).innerHTML=`Lab progress <b>${LS.done.size}/4</b>`;if(LS.done.size==4)notify(I.lab(),'Mobile Lab complete','4 of 4 steps done · report ready in tab 5')}
+function labTab(i){const el=W.lab;if(!el)return;$$('.tabs button',el).forEach(b=>b.classList.toggle('on',+b.dataset.t==i));LTABS[i].r($('.pane',el));$('.pane',el).scrollTop=0}
+function phone(){const s=W.lab&&$('.scr',W.lab);if(!s)return;
+  const top=`<div class="sb"><span>9:41</span><span>LTE · 87%</span></div><div class="prof">DemoBank</div>`;
+  s.innerHTML=top+(LS.owned?`<div class="app"><small>Account</small><b>#1001</b><div class="bal">&#8377; 48,250.00</div><small>Owner: another customer</small><div class="warn">IDOR: you are viewing someone else's account</div></div>`
+   :!LS.root?`<div class="app"><label>Username<input value="raze" readonly tabindex="-1"></label><label>Password<input value="password" type="password" readonly tabindex="-1"></label><div class="pbtn" style="text-align:center">Sign in</div><small class="okt">Root check: bypassed with Frida</small></div>`
+   :`<div class="app"><label>Username<input readonly tabindex="-1"></label><label>Password<input type="password" readonly tabindex="-1"></label><div class="pbtn" style="text-align:center">Sign in</div><div class="shade"><div class="modal"><b>Rooted device detected</b><span>For your security this app will now close.</span><div class="pbtn" style="text-align:center">OK</div></div></div></div>`)}
+function openLab(){
+  const fresh=!W.lab;
+  const el=win('lab','Mobile Lab · com.demo.bank',`<div class="lab"><div class="phone"><div class="dev"><div class="scr"></div></div><small>emulator-5554 · Android 14 · rooted<br>frida-server running</small></div>
+   <div class="lr"><div class="tabs" role="tablist">${LTABS.map((t,i)=>`<button role="tab" data-t="${i}" class="${LS.done.has(i)?'done':''}">${t.n}</button>`).join('')}</div><div class="pane"></div>
+   <div class="lf"><span>Practice lab with a made-up demo app. No real target.</span><span class="lp">Lab progress <b>${LS.done.size}/4</b></span></div></div></div>`,{w:960,h:600,icon:'lab'});
+  if(!fresh)return;
+  $('.tabs',el).onclick=e=>{const b=e.target.closest('button');if(b){play('key');labTab(+b.dataset.t)}};
+  phone();labTab(0);
+}
+
+/* ---------- TERMINAL ---------- */
+const NEOFETCH=`<span class="b">   /\\_/\\   </span>  <span class="k2">raze</span>@<span class="k2">razeos</span>
+<span class="b">  ( ■_■ )  </span>  ---------------
+<span class="b">   > ^ <   </span>  <span class="b">Name</span>: Ayush Giri (Dr-RAze)
+<span class="g">  [ shield ]</span>  <span class="b">Role</span>: R&amp;D, BugAsm · VAPT Intern
+             <span class="b">Focus</span>: Android pentesting, web, API, AI security
+             <span class="b">OS</span>: RazeOS (Kali-based) x86_64
+             <span class="b">Shell</span>: zsh 5.9
+             <span class="b">Certs</span>: ${CERTS.length} earned
+             <span class="b">School</span>: Parul University '28`;
+function openTerm(){
+  const el=win('term','raze@razeos: ~',`<div class="term"><pre class="m">RazeOS GNU/Linux · type <span class="g">help</span> to see commands, <span class="g">lab</span> for the Android lab.</pre><div class="out"></div><pre class="ps1"></pre><div class="in"><span class="k1">└─</span><span class="k2">$</span><input autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Terminal input"></div></div>`,{w:700,h:430,icon:'term'});
+  if(el._init){$('input',el).focus();return}el._init=1;
+  let cwd=HOME;const inp=$('input',el),out=$('.out',el),hist=[];let hi=0;
+  const ps1=()=>`<span class="k1">┌──(</span><span class="k2">raze㉿razeos</span><span class="k1">)-[</span><span class="k3">${esc(cwd.replace(HOME,'~'))}</span><span class="k1">]</span>`;
+  $('.ps1',el).innerHTML=ps1();
+  $('.term',el).onclick=()=>inp.focus();inp.focus();
+  const res=p=>{if(!p||p=='~')return HOME;if(p.startsWith('~'))p=HOME+p.slice(1);if(!p.startsWith('/'))p=cwd+'/'+p;const parts=[];for(const s of p.split('/')){if(!s||s=='.')continue;if(s=='..')parts.pop();else parts.push(s)}return '/'+parts.join('/')};
+  const find=p=>{const d=p.slice(0,p.lastIndexOf('/')),n=p.slice(p.lastIndexOf('/')+1).toLowerCase();return (FS[d]||[]).find(f=>f.n.toLowerCase()==n)};
+  inp.onkeydown=e=>{
+    if(e.key=='ArrowUp'){if(hi>0){hi--;inp.value=hist[hi]}e.preventDefault();return}
+    if(e.key=='ArrowDown'){if(hi<hist.length){hi++;inp.value=hist[hi]||''}e.preventDefault();return}
+    play('key');if(e.key!='Enter')return;
+    const line=inp.value.trim();inp.value='';if(line){hist.push(line)}hi=hist.length;
+    const [cmd0,...args]=line.split(/\s+/),cmd=(cmd0||'').toLowerCase(),a=args.join(' ');
+    out.insertAdjacentHTML('beforeend',`<pre>${ps1()}\n<span class="k1">└─</span><span class="k2">$</span> ${esc(line)}</pre>`);
+    let r='',html=false;
+    switch(cmd){
+      case '':break;
+      case 'help':html=true;r=`<span class="b">navigation</span>  ls  cd  pwd  cat &lt;file&gt;  open &lt;file|dir&gt;
+<span class="b">about</span>       whoami  neofetch  skills  certs  resume  contact
+<span class="b">mobile</span>      lab  adb devices  frida-ps -U  masvs
+<span class="b">other</span>       nmap razeos  radio  sudo  history  clear  exit`;break;
+      case 'ls':{const p=res(a||'.');if(FS[p]){html=true;r=FS[p].map(f=>f.t=='dir'?`<span class="b">${esc(f.n)}/</span>`:f.t=='app'?`<span class="g">${esc(f.n)}</span>`:esc(f.n)).join('   ')}else r=`ls: cannot access '${a}': No such file or directory`;break}
+      case 'cd':{const p=res(a);if(FS[p])cwd=p;else r=`cd: no such file or directory: ${a}`;break}
+      case 'pwd':r=cwd;break;
+      case 'cat':{const f=find(res(a));r=f&&typeof f.c=='string'?f.c:`cat: ${a}: ${f?'binary or special file':'No such file or directory'}`;break}
+      case 'open':case 'xdg-open':{const p=res(a),f=find(p);if(FS[p])openFiles(p);else if(f&&f.t=='app'){window.open(f.url,'_blank','noopener');r=f.url}else if(f)openItem(p.slice(0,p.lastIndexOf('/')),f,null);else r=`open: ${a}: not found`;break}
+      case 'whoami':r='raze  (Ayush Giri · R&D at BugAsm · VAPT intern)';break;
+      case 'neofetch':case 'fastfetch':html=true;r=NEOFETCH;break;
+      case 'skills':r=SKILLS.map(([n,v])=>n.padEnd(28,' ')+'█'.repeat(Math.round(v/10))+'░'.repeat(10-Math.round(v/10))+' '+v+'%').join('\n');break;
+      case 'certs':r=CERTS.map(c=>c.d.padEnd(12,' ')+c.title+'\n'+' '.repeat(12)+c.by).join('\n');break;
+      case 'resume':openResume();r='opening Resume.pdf';break;
+      case 'contact':openContact();r='LinkedIn  linkedin.com/in/drraze\nWeb       bugasm.ai';break;
+      case 'lab':case 'mobile':openLab();r='launching Mobile Lab (emulator-5554)...';break;
+      case 'adb':r=args[0]=='devices'?'List of devices attached\nemulator-5554\tdevice':args[0]=='shell'?'emu64x:/ # id\nuid=0(root) gid=0(root) context=u:r:su:s0':'usage: adb devices | adb shell';break;
+      case 'frida-ps':r=' PID  Name\n----  ----------------\n1337  DemoBank\n 842  system_server\n 611  zygote64\n 402  frida-server';break;
+      case 'masvs':r=find(HOME+'/Mobile-Lab/MASVS-checklist.txt').c;break;
+      case 'nmap':{const t=(args.filter(x=>!x.startsWith('-'))[0]||'').toLowerCase();
+        if(['razeos','localhost','127.0.0.1'].includes(t))r=`Starting Nmap 7.95 ( https://nmap.org )\nNmap scan report for ${t} (127.0.0.1)\nPORT      STATE SERVICE\n22/tcp    open  ssh\n5037/tcp  open  adb\n8080/tcp  open  http-proxy (Burp Suite)\n27042/tcp open  frida\n\nNmap done: 1 IP address (1 host up) scanned in 0.42 seconds`;
+        else r='Only scanning my own box here. Scan what you own or are allowed to test.\nTry: nmap razeos';break}
+      case 'radio':case 'music':openRadio();r='opening Radio';break;
+      case 'sudo':play('siren');r='[sudo] password for raze: \nraze is not in the sudoers file. This incident will be reported.';break;
+      case 'history':r=hist.map((h,i)=>String(i+1).padStart(4,' ')+'  '+h).join('\n');break;
+      case 'echo':r=a;break;
+      case 'clear':out.innerHTML='';break;
+      case 'exit':$('.c',el).click();return;
+      default:r=`zsh: command not found: ${cmd0}`;
+    }
+    $('.ps1',el).innerHTML=ps1();
+    if(r){const pre=document.createElement('pre');if(html)pre.innerHTML=r;else pre.textContent=r;out.append(pre)}
+    $('.cnt',el).scrollTop=1e9;
+  };
+}
+
+/* ---------- AUDIO (synthesized) ---------- */
+const STATIONS=[
+  {n:'Trap Hacker',d:'Dark trap · 808s · eerie bells',c:'#9b5cff',bpm:140,root:37,prog:[0,0,0,0],trap:1},
+  {n:'Darknet Drive',d:'Dark synthwave · rolling bass',c:'#367bf0',bpm:106,root:45,prog:[0,-4,-2,-5],dark:1,
+   chords:[[0,3,7,12],[0,4,7,12],[0,4,7,12],[0,3,7,12]],
+   bass:[0,0,12,0,0,12,0,0,0,0,12,0,0,12,0,12],
+   lead:[12,null,null,10,null,null,7,null,12,null,15,null,14,null,10,null,7,null,null,null,5,null,7,null,3,null,null,null,null,null,null,null]},
+  {n:'Funk Terminal FM',d:'Slap bass, wah clav and horns',c:'#ff8a3d',bpm:104,root:40,prog:[0,0,5,3],funk:1,swing:.1,
+   bass:[0,null,12,0,null,0,null,10,0,null,12,null,7,null,10,12],clav:[2,6,10,13]},
+  {n:'Night Shell FM',d:'Late night boom bap',c:'#f5c542',bpm:92,root:38,prog:[0,-4,3,-2],boom:1,
+   chords:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],
+   bass:[0,null,null,0,null,null,12,null,0,null,null,null,7,null,10,null],
+   mel:[12,null,null,10,null,null,7,null,null,null,5,null,7,null,null,null,3,null,null,5,null,null,7,null,null,null,10,null,12,null,null,null]},
+  {n:'Exploit Synthwave',d:'Fast synthwave',c:'#ff4f9a',bpm:118,root:45,prog:[0,0,5,3],arp:[0,7,12,15],wave:'sawtooth'},
+  {n:'Low Level Lo-fi',d:'Chill for reversing',c:'#5aa9ff',bpm:100,root:41,prog:[0,3,5,7],arp:[0,12,7,12],wave:'triangle'}
+];
+let AC,master,rev,timer,step=0,nextT=0,noise,cur=-1,last=0,sfx,muted=false;
+function ac(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  if(AC.state=='suspended')AC.resume();
+  if(!noise){noise=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noise.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
+  if(!sfx){sfx=AC.createGain();sfx.gain.value=.5;sfx.connect(AC.destination)}
+  return AC;
+}
+function nz(t,dur,type,freq,q,vol){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=noise;f.type=type;f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);b.connect(f).connect(g).connect(sfx);b.start(t);b.stop(t+dur+.02)}
+function osc(t,type,f1,f2,dur,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(sfx);o.start(t);o.stop(t+dur+.02)}
+const SFX={
+  gun(t){nz(t,.28,'lowpass',3500,.7,1.3);nz(t,.05,'highpass',2000,.7,.9);osc(t,'sine',160,40,.25,1);nz(t+.04,.7,'bandpass',500,.6,.18)},
+  cock(t){nz(t,.04,'bandpass',2600,3,.7);nz(t+.13,.05,'bandpass',1700,3,.8)},
+  open(t){nz(t,.16,'bandpass',1400,1,.22);osc(t,'sine',600,900,.08,.1)},
+  close(t){osc(t,'sine',700,350,.1,.12)},
+  beep(t){osc(t,'square',1000,0,.18,.12)},
+  key(t){nz(t,.025,'bandpass',3200,2,.22)},
+  ping(t){osc(t,'sine',1318,0,.25,.14);osc(t+.09,'sine',1760,0,.35,.14)},
+  cash(t){nz(t,.08,'highpass',5000,1,.4);[2093,2637,3136].forEach((f,i)=>osc(t+.05+i*.07,'triangle',f,0,.45,.14))},
+  boom(t){osc(t,'sine',110,38,1.2,.9);nz(t,.9,'lowpass',900,.7,.5);nz(t+.02,1.6,'bandpass',400,.5,.15)},
+  buzz(t){osc(t,'sawtooth',120,0,.5,.035);osc(t,'square',240,0,.3,.015);nz(t,.06,'highpass',4000,.7,.12)},
+  growl(t){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(72,t);o.frequency.linearRampToValueAtTime(52,t+1.3);f.type='lowpass';f.frequency.value=480;f.Q.value=3;
+    l.frequency.value=26;lg.gain.value=.25;l.connect(lg).connect(g.gain);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.25);g.gain.linearRampToValueAtTime(0,t+1.4);o.connect(f).connect(g).connect(sfx);o.start(t);o.stop(t+1.45);l.start(t);l.stop(t+1.45);nz(t,1.3,'lowpass',380,1,.25)},
+  slash(t){nz(t,.2,'highpass',2800,.7,.55);osc(t,'sawtooth',2600,500,.16,.05)},
+  siren(t){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';
+    for(let i=0;i<4;i++){o.frequency.setValueAtTime(650,t+i*.5);o.frequency.linearRampToValueAtTime(950,t+i*.5+.25);o.frequency.linearRampToValueAtTime(650,t+i*.5+.5)}
+    f.frequency.value=2000;g.gain.setValueAtTime(.09,t);g.gain.linearRampToValueAtTime(0,t+2);o.connect(f).connect(g).connect(sfx);o.start(t);o.stop(t+2)},
+  passed(t){[0,4,7,12].forEach((iv,k)=>osc(t+k*.11,'triangle',hz(72+iv),0,.6,.17))}
+};
+function play(n){if(muted||!ac())return;SFX[n](AC.currentTime)}
+const hz=m=>440*2**((m-69)/12);
+function startRadio(i){
+  stopRadio();const s=STATIONS[i];if(!s)return;cur=i;last=i;muted=false;
+  if(!ac())return;
+  master=AC.createGain();master.gain.value=.22;master.connect(AC.destination);
+  if(!rev){rev=AC.createConvolver();const L=AC.sampleRate*2.4|0,ir=AC.createBuffer(2,L,AC.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let k=0;k<L;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/L,3)}
+    rev.buffer=ir;const wet=AC.createGain();wet.gain.value=.3;rev.connect(wet).connect(AC.destination)}
+  master.connect(rev);
+  step=0;nextT=AC.currentTime+.05;const sp=60/s.bpm/4;
+  timer=setInterval(()=>{while(nextT<AC.currentTime+.12){sched(s,step,nextT,sp);nextT+=sp;step++}},25);
+  sndLabel();
+}
+function stopRadio(){clearInterval(timer);timer=null;cur=-1;if(master){const m=master;m.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>m.disconnect(),400);master=null}sndLabel()}
+function sndLabel(){const b=$('#snd');if(b){b.innerHTML=timer?SV.on:SV.off;b.setAttribute('aria-label',timer?'Mute music':'Play music');b.title=timer?'Music on':'Music off'}}
+function tone(t,f,d,type,v,cut){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.frequency.value=cut;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl).connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
+function nz2(t){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=noise;f.type='highpass';f.frequency.value=1500;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);b.connect(f).connect(g).connect(master);b.connect(f);b.start(t);b.stop(t+.34)}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(master);o.start(t);o.stop(t+.32)}
+function hat(t,v){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);b.connect(f).connect(g).connect(master);b.start(t);b.stop(t+.06)}
+function clap(t){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=noise;f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);b.connect(f).connect(g).connect(master);b.start(t);b.stop(t+.2)}
+function pluck(t,f,d,v){const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.Q.value=6;
+  fl.frequency.setValueAtTime(2400,t);fl.frequency.exponentialRampToValueAtTime(260,t+.14);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl).connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
+function clav(t,fs,wah){fs.forEach(f=>{const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='square';o.frequency.value=f;fl.type='bandpass';fl.Q.value=4;
+  fl.frequency.setValueAtTime(wah,t);fl.frequency.exponentialRampToValueAtTime(wah*.5,t+.1);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(fl).connect(g).connect(master);o.start(t);o.stop(t+.13)})}
+function horn(t,fs,d){fs.forEach(f=>[-6,6].forEach(dt=>{const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;fl.type='lowpass';
+  fl.frequency.setValueAtTime(600,t);fl.frequency.linearRampToValueAtTime(2600,t+.05);fl.frequency.linearRampToValueAtTime(1200,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.035,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl).connect(g).connect(master);o.start(t);o.stop(t+d+.02)}))}
+function ghost(t){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=noise;f.type='bandpass';f.frequency.value=2000;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);b.connect(f).connect(g).connect(master);b.start(t);b.stop(t+.08)}
+function pad(t,f,d){[-7,7].forEach(dt=>{const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;fl.type='lowpass';fl.frequency.value=1100;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.025,t+.5);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(fl).connect(g).connect(master);o.start(t);o.stop(t+d+.05)})}
+function k808(t,f,d,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f*2.2,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
+function fmb(t,m,v){[[1,v,1.2,'sine'],[3.01,v*.35,.3,'sine'],[2,v*.2,.5,'triangle']].forEach(([r,vv,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=hz(m)*r;g.gain.setValueAtTime(vv,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)})}
+function sched(s,n,t,sp){
+  const b=n%16,bar=Math.floor(n/16)%4,root=s.root+s.prog[bar];
+  if(s.trap){const bn=[0,0,-4,-5][bar];
+    if(b==0||(bar%2&&b==11)){kick(t);k808(t,hz(37+bn),1.3,.9)}
+    if(b==8){clap(t);clap(t+.012)}
+    if(b%2==0)hat(t,.06);if(bar%2&&b>=12)hat(t+sp/2,.045);if(bar==3&&b==14)for(let i=1;i<4;i++)hat(t+i*sp/4,.04);
+    const m=[73,null,null,76,null,null,80,null,78,null,76,null,73,null,71,null][b];if(m&&(b%2==0||b==3))fmb(t,m,.12);
+    return}
+  if(s.dark){
+    const intro=n<32;
+    if(!intro){
+      if(b%4==0)kick(t);
+      if(b==4||b==12){clap(t);tone(t,185,.16,'triangle',.32,2600);nz2(t)}
+      if(b%4==2)hat(t,.1);else if(b%2)hat(t,.035);
+    }
+    pluck(t,hz(root-12+s.bass[b]),sp*.95,(b%4==0?.42:.27)*(intro?.8:1));
+    if(b==0)s.chords[bar].forEach(iv=>pad(t,hz(root+12+iv),sp*16));
+    if(!intro&&Math.floor(n/64)%2==1){const m=s.lead[n%32];if(m!=null){tone(t,hz(s.root+24+m),sp*3,'square',.045,2100);tone(t+sp*3,hz(s.root+24+m),sp*2,'square',.018,1600)}}
+    if(!intro&&b%2==0&&Math.floor(n/64)%2==0)tone(t,hz(root+24+s.chords[bar][(b/2)%4]),sp*.8,'sawtooth',.03,1800);
+    return;
+  }
+  if(s.funk){
+    if(n%2)t+=sp*s.swing;
+    if([0,6,10].includes(b))kick(t);
+    if(b==4||b==12){clap(t);tone(t,190,.1,'triangle',.3,3000)}
+    if([7,9,15].includes(b))ghost(t);
+    hat(t,b%2?.08:.035);
+    const v=s.bass[b];if(v!=null)pluck(t,hz(root+v),sp*1.6,.4);
+    if(s.clav.includes(b))clav(t,[0,3,7,10].map(iv=>hz(root+24+iv)),1300+(n*37%5)*260);
+    if(b==14&&bar%2==1)horn(t,[0,3,7].map(iv=>hz(root+36+iv)),.35);
+    return;
+  }
+  if(s.boom){
+    if(n%2)t+=sp*.12;
+    if([0,7,10].includes(b))kick(t);
+    if(b==4||b==12){clap(t);tone(t,180,.1,'triangle',.25,3000)}
+    if(b%2==0)hat(t,b==14?.12:.05);
+    const v=s.bass[b];if(v!=null){tone(t,hz(root+v),sp*1.8,'sawtooth',.22,420);tone(t,hz(root+v-12),sp*2,'sine',.35,200)}
+    if(b==0)s.chords[bar].forEach(iv=>pad(t,hz(root+24+iv),sp*16));
+    const m=s.mel[n%32];if(m!=null)tone(t,hz(s.root+24+m),sp*3,'square',.06,1800);return;
+  }
+  if(b%4==0)kick(t);if(b==4||b==12)clap(t);if(b%2==1)hat(t,.07);
+  if(b%2==0)tone(t,hz(root),sp*1.8,'sawtooth',.3,500);
+  if(b%4!=1)tone(t,hz(root+24+s.arp[b%4]),sp*.9,s.wave,.07,2600);
+}
+
+function openRadio(){
+  const el=win('radio','Radio',`<div class="list">${STATIONS.map((s,i)=>`<button class="row2" data-i="${i}"><span class="av" style="background:${s.c}"></span><span><b>${s.n}</b><small>${s.d}</small></span></button>`).join('')}</div>`,{w:400,h:330,icon:'radio'});
+  const paint=()=>$$('[data-i]',el).forEach(b=>{const on=+b.dataset.i==cur;b.classList.toggle('on',on);$('.eq',b)?.remove();if(on)b.insertAdjacentHTML('beforeend','<span class="eq"><i></i><i></i><i></i></span>')});
+  $$('[data-i]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==cur){stopRadio();muted=true}else{startRadio(i);notify(MI.radio(),'Now playing',STATIONS[i].n)}paint()});
+  paint();
+}
+
+/* ---------- PANEL, MENU, DESKTOP ---------- */
+let nt;function notify(icon,t,m){play('ping');$('#note-i').innerHTML=icon;$('#note-t').textContent=t;$('#note-m').textContent=m;$('#note').classList.add('on');clearTimeout(nt);nt=setTimeout(()=>$('#note').classList.remove('on'),3600)}
+function clock(){const n=new Date();$('#clock').textContent=n.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})+'  '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+function toggleSound(){if(timer){stopRadio();muted=true}else startRadio(last)}
+$('#snd').onclick=toggleSound;
+const APPS=[
+ {k:'files',n:'Files',d:'Home folder',i:'files',f:()=>openFiles(HOME)},
+ {k:'launch',n:'Launchpad',d:'Apps and tools',i:'launch',f:()=>openLaunch()},
+ {k:'term',n:'Terminal',d:'zsh · try help',i:'term',f:openTerm},
+ {k:'info',n:'About Me',d:'Who is Dr-RAze',i:'user',f:openInfo},
+ {k:'lab',n:'Mobile Lab',d:'Android pentest walkthrough',i:'lab',f:openLab},
+ {k:'proj',n:'Projects',d:'What I am working on',i:'proj',f:()=>openFiles(HOME+'/Projects')},
+ {k:'certs',n:'Certificates',d:CERTS.length+' earned',i:'certapp',f:()=>openFiles(HOME+'/Certificates')},
+ {k:'resume',n:'Resume',d:'Experience and skills',i:'cv',f:openResume},
+ {k:'readme',n:'README.md',d:'Quick intro',i:'notes',f:()=>win('readme','README.md',`<pre class="txt">${esc(ABOUT)}</pre>`,{w:620,h:460,app:'readme'})},
+ {k:'contact',n:'Contact',d:'LinkedIn and BugAsm',i:'contact',f:openContact},
+ {k:'radio',n:'Music',d:'Background music',i:'radio',f:openRadio},
+ {k:'bugasm',n:'BugAsm',d:'bugasm.ai',i:'bug',f:()=>window.open('https://bugasm.ai/','_blank','noopener')},
+ {k:'tools',n:'Arsenal',d:'Tools I use',i:'tools',f:()=>openFiles(HOME+'/Tools')},
+];
+const app=k=>APPS.find(a=>a.k==k);
+const DOCK=['files','launch','term','info','lab','proj','certs','resume','contact','bugasm','radio'],DOPT=['proj','certs','resume','bugasm'];
+$('#dock').innerHTML=DOCK.map(k=>`<button class="dk${DOPT.includes(k)?' mopt':''}" data-a="${k}" aria-label="${app(k).n}">${ico(app(k).i)}<span class="tip">${app(k).n}</span></button>`).join('')+`<span class="dsep"></span><button class="dk" data-a="trash" aria-label="Trash">${MI.trash()}<span class="tip">Trash</span></button>`;
+const DESK=[['lab','Mobile Lab',()=>I.labdir()],['proj','Projects',()=>I.folder()],['certs','Certificates',()=>I.certs()],['tools','Arsenal',()=>I.tools()],['readme','README.md',()=>doc('MD','#5b6375')],['resume','Resume.pdf',()=>I.pdf()]];
+$('#icons').innerHTML=DESK.map(([k,n,ic])=>`<button class="dico" data-a="${k}">${ic()}<span>${n}</span></button>`).join('');
+$('#logo').innerHTML=LOGO;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;closePops();
+  if(k=='trash')return notify(MI.trash(),'Trash is empty','Raze leaves no evidence.');const a=app(k);if(a)a.f()});
+const CATS=['Apps','Mobile Security','Web Application','Information Gathering','Reverse Engineering','Exploitation','Sniffing & Spoofing','Password Attacks'];
+let mcat='Apps';
+function renderMenu(){
+  const q=$('#msearch').value.trim().toLowerCase();
+  $('#mcats').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${c==mcat&&!q?'on':''}">${c}</button>`).join('');
+  const apps=APPS.filter(a=>a.k!='launch'&&(q?(a.n+a.d).toLowerCase().includes(q):mcat=='Apps'));
+  const tools=TOOLS.filter(t=>q?(t.n+t.d+t.cat).toLowerCase().includes(q):t.cat==mcat);
+  $('#mlist').innerHTML=apps.map(a=>`<button class="mi" data-a="${a.k}">${ico(a.i)}<span>${a.n}<small>${esc(a.d)}</small></span></button>`).join('')
+   +tools.map(t=>`<a class="mi" href="${t.url}" target="_blank" rel="noopener">${tile(t.ab,t.c)}<span>${t.n}<small>${esc(t.d)}</small></span></a>`).join('')
+   ||'<p style="grid-column:1/-1;text-align:center;color:rgba(255,255,255,.6)">Nothing found.</p>';
+}
+$('#mcats').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(b){mcat=b.dataset.c;$('#msearch').value='';renderMenu()}};
+$('#msearch').oninput=renderMenu;
+$('#menu').addEventListener('click',e=>{if(e.target.id=='menu'||e.target.id=='mlist')closePops()});
+function openLaunch(focusSearch){closePops();$('#menu').hidden=false;renderMenu();play('open');if(focusSearch||!narrow())$('#msearch').focus()}
+$('#spot').onclick=e=>{e.stopPropagation();if($('#menu').hidden)openLaunch(true);else closePops()};
+const copy=(t,m)=>{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});notify(MI.contact(),'Copied',m)};
+const MENUS={
+  logo:()=>[['About Me',openInfo],['Mobile Lab',openLab],'-',['Launchpad',()=>openLaunch()],['Music on / off',toggleSound],'-',['Lock Screen',lock],['Restart…',restart]],
+  app:()=>[['About RazeOS',()=>notify(MI.user(),'RazeOS','A portfolio desktop by Dr-RAze, built in plain HTML, CSS and JS.')],'-',['Open Launchpad',()=>openLaunch()]],
+  File:()=>[['New Terminal Window',openTerm],['Open Home Folder',()=>openFiles(HOME)],['Open Resume',openResume],'-',['Close Window',()=>{const f=$('.win.focus');f&&$('.c',f).click()}]],
+  Edit:()=>[['Copy LinkedIn URL',()=>copy('https://www.linkedin.com/in/drraze/','LinkedIn URL copied to clipboard')],['Copy BugAsm URL',()=>copy('https://bugasm.ai/','bugasm.ai copied to clipboard')]],
+  View:()=>[['Launchpad',()=>openLaunch()],['Enter Full Screen',()=>{const d=document.documentElement;d.requestFullscreen&&d.requestFullscreen().catch(()=>{})}]],
+  Window:()=>{const ws=Object.values(W);return [['Minimize All',()=>{ws.forEach(w=>{w.classList.add('min');w.classList.remove('focus')});syncTasks()}],'-',...(ws.length?ws.map(w=>[w._title,()=>{w.classList.remove('min');focus(w)}]):[['No open windows',()=>{}]])]},
+  Help:()=>[['Terminal commands',openTerm],['Contact Dr-RAze',openContact]],
+};
+let ddFns=[];
+function openDD(btn){
+  const items=MENUS[btn.dataset.m]();ddFns=[];const dd=$('#dd');
+  dd.innerHTML=items.map(it=>it=='-'?'<hr>':`<button role="menuitem" data-i="${ddFns.push(it[1])-1}"><span>${esc(it[0])}</span></button>`).join('');
+  dd.style.left=Math.max(4,Math.min(btn.getBoundingClientRect().left,innerWidth-240))+'px';dd.hidden=false;btn.setAttribute('aria-expanded','true');
+}
+$('#dd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=ddFns[+b.dataset.i];closePops();f&&f()};
+$$('#mbar [data-m]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const open=b.getAttribute('aria-expanded')=='true';closePops();if(!open)openDD(b)};
+  b.onmouseenter=()=>{if(!$('#dd').hidden&&b.getAttribute('aria-expanded')!='true'){closePops();openDD(b)}}});
+function closePops(){$('#menu').hidden=true;$('#dd').hidden=true;$$('#mbar [aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#mbar'))closePops()});
+addEventListener('keydown',e=>{if(e.key=='Escape')closePops()});
+
+/* ---------- WALLPAPER ---------- */
+function wallpaper(){
+  const c=$('#wall'),d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);
+  let g=x.createLinearGradient(0,0,w*.4,h);g.addColorStop(0,'#0c1a3f');g.addColorStop(.5,'#1a1a52');g.addColorStop(1,'#2c1650');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const blob=(cx,cy,r,col)=>{const gg=x.createRadialGradient(cx,cy,0,cx,cy,r);gg.addColorStop(0,col);gg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gg;x.fillRect(0,0,w,h)};
+  blob(w*.18,h*.2,Math.max(w,h)*.55,'rgba(40,110,230,.45)');blob(w*.85,h*.85,Math.max(w,h)*.6,'rgba(150,70,230,.4)');blob(w*.6,h*.35,Math.max(w,h)*.35,'rgba(90,80,240,.25)');
+  const rib=(y0,amp,col,lw,ph)=>{x.beginPath();for(let i=0;i<=60;i++){const t=i/60,X=-50+t*(w+100),Y=y0+Math.sin(t*Math.PI*1.6+ph)*amp+t*h*.18;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.strokeStyle=col;x.lineWidth=lw;x.stroke()};
+  x.save();x.filter='blur(28px)';rib(h*.48,h*.12,'rgba(120,150,255,.35)',h*.12,0);rib(h*.6,h*.1,'rgba(190,120,255,.28)',h*.09,1.2);x.restore();
+  for(let k=0;k<26;k++)rib(h*.42+k*7,h*.11,`rgba(200,210,255,${.035+k*.002})`,1,k*.06);
+  g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.4,w/2,h/2,Math.max(w,h)*.85);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.4)');x.fillStyle=g;x.fillRect(0,0,w,h);
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$('#desk').hidden)wallpaper()},150)});
+
+/* ---------- SPLASH RAIN ---------- */
+function rain(c){
+  const x=c.getContext('2d');const w=c.width=innerWidth,h=c.height=innerHeight,fs=16,cols=Math.ceil(w/fs),Y=Array.from({length:cols},()=>Math.random()*-60);
+  const ch='01ABCDEF<>/{}$#=;:アカサタナハマヤラ';
+  (function f(){if(!c.isConnected)return;x.fillStyle='rgba(3,6,12,.16)';x.fillRect(0,0,w,h);x.font=fs+'px "JetBrains Mono",monospace';
+    for(let i=0;i<cols;i++){x.fillStyle=Math.random()<.06?'#dbe7ff':i%3?'rgba(155,92,255,.8)':'rgba(205,210,230,.55)';x.fillText(ch[Math.random()*ch.length|0],i*fs,Y[i]*fs);if(Y[i]*fs>h&&Math.random()>.975)Y[i]=0;Y[i]+=.55}
+    requestAnimationFrame(f)})();
+}
+
+/* ---------- LOGIN ---------- */
+function loginClock(){const n=new Date();$('#lt').textContent=n.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('#ld').textContent=n.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'})}
+async function typeLogin(){const pw=$('#lpw');pw.textContent='';$('#lst').textContent='';for(let i=0;i<10;i++){pw.textContent+='•';play('key');await sleep(85)}
+  await sleep(250);$('#lst').textContent='Authenticating...';await sleep(700);$('#lst').textContent='Access granted';play('passed');await sleep(600)}
+function lock(){const l=$('#login');l.hidden=false;l.classList.remove('out');loginClock();$('#lpw').textContent='';$('#lst').textContent='';$('#lhint').textContent='Click anywhere to unlock';
+  l.onclick=async()=>{l.onclick=null;$('#lhint').textContent='';await typeLogin();l.classList.add('out');setTimeout(()=>l.hidden=true,500)}}
+
+/* ---------- BOOT ---------- */
+const LOG=['Loading Linux 6.12.0-razeos-amd64 ...','Loading initial ramdisk ...','[    0.000000] Linux version 6.12.0-razeos (raze@razeos) #1 SMP PREEMPT_DYNAMIC','[    0.214551] ACPI: Core revision 20240322','[    0.903112] NET: Registered PF_INET6 protocol family',
+  '[    1.002931] usb 1-1: new high-speed USB device: Android device (adb) detected','[    1.240553] EXT4-fs (sda2): mounted filesystem with ordered data mode',
+  ...['Load Kernel Modules','Remount Root and Kernel File Systems','udev Kernel Device Manager','Network Manager','WPA supplicant','OpenSSH server daemon','PostgreSQL database (msf)','Android Debug Bridge server (adb :5037)','Android emulator emulator-5554 (rooted)','frida-server on emulator-5554 (:27042)','Burp Suite proxy listener 127.0.0.1:8080','mitmproxy CA certificate store','Metasploit RPC service','BugAsm R&D sync','Light Display Manager'].map(s=>['Started',s]),
+  ['Reached target','Multi-User System'],['Reached target','Graphical Interface']];
+(async()=>{
+  $('#lav').style.background='#000 url(mask.jpg) 50.2% 47%/520% auto no-repeat';
+  let again=false;try{again=sessionStorage.getItem('rz-restart')=='1';sessionStorage.removeItem('rz-restart')}catch(e){}
+  const pw=$('#power');pw.focus();
+  if(!again)await new Promise(r=>{const go=e=>{if(e.type=='keydown'&&e.key=='Tab')return;removeEventListener('keydown',go);pw.removeEventListener('pointerdown',go);r()};addEventListener('keydown',go);pw.addEventListener('pointerdown',go)});
+  await sleep(300);pw.remove();play('beep');
+  for(let s=3;s>0;s--){$('#gs').textContent=s;await sleep(800)}
+  $('#grub').remove();const b=$('#boot');b.hidden=false;
+  for(const l of LOG){b.insertAdjacentHTML('beforeend',typeof l=='string'?`<div>${esc(l)}</div>`:`<div>[  <span class="ok">OK</span>  ] ${l[0]} ${esc(l[1])}.</div>`);b.scrollTop=b.scrollHeight;await sleep(60+Math.random()*100)}
+  await sleep(500);b.remove();
+  const sp=$('#splash');$('.logo',sp).textContent='DR-RAZE';
+  sp.hidden=false;startRadio(0);
+  await sleep(1300);
+  const tips=['Starting adb server','Pulling demobank.apk','Decompiling with JADX','Patching SMALI','Hooking with Frida','Bypassing SSL pinning','Loading desktop'];
+  for(let p=0;p<=100;p+=2+Math.random()*3){$('#pf').style.width=Math.min(p,100)+'%';$('#ldt').textContent='> '+tips[Math.min(tips.length-1,Math.floor(p/100*tips.length))]+'...';await sleep(80+Math.random()*70)}
+  $('#pf').style.width='100%';await sleep(350);
+  const dk=$('#desk');dk.hidden=false;wallpaper();clock();setInterval(clock,15000);
+  const l=$('#login');l.hidden=false;loginClock();sp.remove();
+  await sleep(500);await typeLogin();
+  l.classList.add('out');dk.classList.add('enter');setTimeout(()=>{l.hidden=true;dk.classList.remove('enter')},900);
+  $$('.dico').forEach((d,i)=>d.style.animationDelay=(.3+i*.06)+'s');
+  setTimeout(openInfo,900);
+  setTimeout(()=>notify(MI.radio(),'Now playing: Trap Hacker','Use the speaker icon in the top bar to mute'),1400);
+})();
+}
+</script>
+</body></html>
